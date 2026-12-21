@@ -1,0 +1,44 @@
+"use client";
+import { useState } from "react";
+import Link from "next/link";
+import { ChevronDown, Menu } from "lucide-react";
+import type { Category } from "@repo/shared";
+import { Button } from "@/components/ui/button";
+import { Sheet, SheetClose, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import { cn } from "@/lib/utils";
+
+export function MobileMenu({ categories, storeName }: { categories: Category[]; storeName: string }) {
+  const [open, setOpen] = useState(false);
+  const [expanded, setExpanded] = useState<string | null>(null);
+  return (
+    <Sheet open={open} onOpenChange={setOpen}>
+      <SheetTrigger asChild><Button variant="ghost" size="icon" className="lg:hidden" aria-label="Open menu"><Menu /></Button></SheetTrigger>
+      <SheetContent side="left" title={storeName} description="Site navigation">
+        <nav className="flex-1 overflow-y-auto p-3" aria-label="Mobile">
+          <ul className="space-y-1">
+            <li><SheetClose asChild><Link href="/products" className="block rounded-xl px-3 py-3 text-sm font-medium hover:bg-tile">All products</Link></SheetClose></li>
+            {categories.map((c) => (
+              <li key={c.id}>
+                <button type="button" aria-expanded={expanded === c.id} onClick={() => setExpanded(expanded === c.id ? null : c.id)}
+                  className="flex w-full items-center justify-between rounded-xl px-3 py-3 text-sm font-medium hover:bg-tile">
+                  {c.name}<ChevronDown className={cn("size-4 transition-transform", expanded === c.id && "rotate-180")} aria-hidden />
+                </button>
+                {expanded === c.id && (
+                  <ul className="ml-3 space-y-0.5 border-l pl-3">
+                    <li><SheetClose asChild><Link href={`/products?category=${c.slug}`} className="block rounded-lg px-3 py-2 text-sm font-medium">All {c.name}</Link></SheetClose></li>
+                    {(c.children ?? []).map((ch) => (
+                      <li key={ch.id}><SheetClose asChild><Link href={`/products?category=${ch.slug}`} className="block rounded-lg px-3 py-2 text-sm text-muted-foreground hover:text-foreground">{ch.name}</Link></SheetClose></li>
+                    ))}
+                  </ul>
+                )}
+              </li>
+            ))}
+            <li><SheetClose asChild><Link href="/products?onSale=true" className="block rounded-xl px-3 py-3 text-sm font-medium text-sale hover:bg-tile">Sale</Link></SheetClose></li>
+            <li><SheetClose asChild><Link href="/about" className="block rounded-xl px-3 py-3 text-sm font-medium hover:bg-tile">About</Link></SheetClose></li>
+            <li><SheetClose asChild><Link href="/contact" className="block rounded-xl px-3 py-3 text-sm font-medium hover:bg-tile">Contact</Link></SheetClose></li>
+          </ul>
+        </nav>
+      </SheetContent>
+    </Sheet>
+  );
+}
