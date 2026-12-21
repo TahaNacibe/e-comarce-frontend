@@ -6,8 +6,9 @@ import type { Category } from "@repo/shared";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetClose, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
+import { LanguageSwitcher } from "./language-switcher";
 
-export function MobileMenu({ categories, storeName }: { categories: Category[]; storeName: string }) {
+export function MobileMenu({ categories, storeName, locale }: { categories: Category[]; storeName: string; locale: "en" | "ar" | "fr" }) {
   const [open, setOpen] = useState(false);
   const [expanded, setExpanded] = useState<string | null>(null);
   return (
@@ -15,6 +16,7 @@ export function MobileMenu({ categories, storeName }: { categories: Category[]; 
       <SheetTrigger asChild><Button variant="ghost" size="icon" className="lg:hidden" aria-label="Open menu"><Menu /></Button></SheetTrigger>
       <SheetContent side="left" title={storeName} description="Site navigation">
         <nav className="flex-1 overflow-y-auto p-3" aria-label="Mobile">
+          <div className="mb-3"><LanguageSwitcher locale={locale} /></div>
           <ul className="space-y-1">
             <li><SheetClose asChild><Link href="/products" className="block rounded-xl px-3 py-3 text-sm font-medium hover:bg-tile">All products</Link></SheetClose></li>
             {categories.map((c) => (
@@ -24,7 +26,7 @@ export function MobileMenu({ categories, storeName }: { categories: Category[]; 
                   {c.name}<ChevronDown className={cn("size-4 transition-transform", expanded === c.id && "rotate-180")} aria-hidden />
                 </button>
                 {expanded === c.id && (
-                  <ul className="ml-3 space-y-0.5 border-l pl-3">
+                  <ul className="ms-3 space-y-0.5 border-s ps-3">
                     <li><SheetClose asChild><Link href={`/products?category=${c.slug}`} className="block rounded-lg px-3 py-2 text-sm font-medium">All {c.name}</Link></SheetClose></li>
                     {(c.children ?? []).map((ch) => (
                       <li key={ch.id}><SheetClose asChild><Link href={`/products?category=${ch.slug}`} className="block rounded-lg px-3 py-2 text-sm text-muted-foreground hover:text-foreground">{ch.name}</Link></SheetClose></li>

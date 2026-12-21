@@ -50,7 +50,7 @@ ecommerce/
 | Naming | DB/JSON fields `camelCase`, enums `UPPER_SNAKE`, URLs `kebab-case`, slugs lowercase `a-z0-9-` |
 | Image object | always `ImageAsset` (section 6), never a bare URL string |
 | Time zone | server stores UTC; UI formats in the browser/user locale |
-| i18n | out of scope for v1 (single language), but no hard-coded strings in shared code |
+| i18n | storefront supported locales: English (`en`), Arabic (`ar`) and French (`fr`); shared manager content uses localized text, and UI strings live in storefront message catalogs |
 
 ## 3. Request flow and key safety (important)
 

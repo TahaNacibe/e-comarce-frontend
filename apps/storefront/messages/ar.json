@@ -1,0 +1,28 @@
+{
+  "nav": {
+    "primary": "الرئيسية",
+    "mobile": "الجوال",
+    "shop": "تسوق",
+    "sale": "تخفيضات",
+    "about": "من نحن",
+    "contact": "اتصل بنا",
+    "allProducts": "جميع المنتجات",
+    "openMenu": "فتح القائمة",
+    "siteNavigation": "تنقل الموقع",
+    "allCategory": "جميع {category}",
+    "language": "اللغة"
+  },
+  "common": {
+    "skipToContent": "التخطي إلى المحتوى",
+    "viewAll": "عرض الكل",
+    "shopAll": "تسوق الكل",
+    "newsletter": "النشرة الإخبارية",
+    "loading": "جار التحميل",
+    "error": "حدث خطأ ما",
+    "notFound": "الصفحة غير موجودة"
+  },
+  "cart": { "cart": "سلة التسوق", "empty": "سلة التسوق فارغة" },
+  "checkout": { "checkout": "إتمام الشراء" },
+  "account": { "account": "الحساب" },
+  "auth": { "login": "تسجيل الدخول", "register": "إنشاء حساب" }
+}

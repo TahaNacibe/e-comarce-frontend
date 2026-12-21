@@ -1,4 +1,12 @@
 import type { NextConfig } from "next";
+import createNextIntlPlugin from "next-intl/plugin";
+import { existsSync } from "node:fs";
+import path from "node:path";
+
+const i18nPath = existsSync(path.resolve(process.cwd(), "src/i18n/request.ts"))
+  ? path.resolve(process.cwd(), "src/i18n/request.ts")
+  : path.resolve(process.cwd(), "apps/storefront/src/i18n/request.ts");
+const withNextIntl = createNextIntlPlugin(i18nPath);
 
 const config: NextConfig = {
   transpilePackages: ["@repo/shared"],
@@ -13,4 +21,4 @@ const config: NextConfig = {
   },
   experimental: { optimizePackageImports: ["lucide-react", "motion"] },
 };
-export default config;
+export default withNextIntl(config);

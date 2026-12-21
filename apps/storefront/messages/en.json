@@ -1,0 +1,28 @@
+{
+  "nav": {
+    "primary": "Primary",
+    "mobile": "Mobile",
+    "shop": "Shop",
+    "sale": "Sale",
+    "about": "About",
+    "contact": "Contact",
+    "allProducts": "All products",
+    "openMenu": "Open menu",
+    "siteNavigation": "Site navigation",
+    "allCategory": "All {category}",
+    "language": "Language"
+  },
+  "common": {
+    "skipToContent": "Skip to content",
+    "viewAll": "View all",
+    "shopAll": "Shop all",
+    "newsletter": "Newsletter",
+    "loading": "Loading",
+    "error": "Something went wrong",
+    "notFound": "Page not found"
+  },
+  "cart": { "cart": "Cart", "empty": "Your cart is empty" },
+  "checkout": { "checkout": "Checkout" },
+  "account": { "account": "Account" },
+  "auth": { "login": "Login", "register": "Register" }
+}

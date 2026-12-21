@@ -1,0 +1,28 @@
+{
+  "nav": {
+    "primary": "Principale",
+    "mobile": "Mobile",
+    "shop": "Boutique",
+    "sale": "Soldes",
+    "about": "À propos",
+    "contact": "Contact",
+    "allProducts": "Tous les produits",
+    "openMenu": "Ouvrir le menu",
+    "siteNavigation": "Navigation du site",
+    "allCategory": "Tous {category}",
+    "language": "Langue"
+  },
+  "common": {
+    "skipToContent": "Aller au contenu",
+    "viewAll": "Voir tout",
+    "shopAll": "Tout acheter",
+    "newsletter": "Newsletter",
+    "loading": "Chargement",
+    "error": "Une erreur est survenue",
+    "notFound": "Page introuvable"
+  },
+  "cart": { "cart": "Panier", "empty": "Votre panier est vide" },
+  "checkout": { "checkout": "Paiement" },
+  "account": { "account": "Compte" },
+  "auth": { "login": "Connexion", "register": "Inscription" }
+}
