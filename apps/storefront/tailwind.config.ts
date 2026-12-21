@@ -15,7 +15,7 @@ const config: Config = {
         border: "hsl(var(--border))", input: "hsl(var(--input))", ring: "hsl(var(--ring))",
         sale: "hsl(var(--sale))", success: "hsl(var(--success))", warning: "hsl(var(--warning))",
       },
-      borderRadius: { lg: "0.75rem", xl: "1rem", "2xl": "1.5rem", "3xl": "2rem" },
+      borderRadius: { lg: "0.375rem", xl: "0.5rem", "2xl": "0.625rem", "3xl": "0.75rem" },
       fontFamily: { sans: ["var(--font-geist-sans)", "system-ui", "sans-serif"] },
       keyframes: {
         shimmer: { "100%": { transform: "translateX(100%)" } },
