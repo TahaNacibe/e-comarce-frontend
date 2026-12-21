@@ -11,9 +11,11 @@ import { useUI } from "@/stores/ui";
 import { useCartValidation } from "@/hooks/use-cart-validation";
 import { useHasHydrated } from "@/hooks/use-has-hydrated";
 import { cn } from "@/lib/utils";
+import { useTranslations } from "next-intl";
 
 /** Quick cart. Opening it triggers server validation (prices, stock). */
 export function CartDrawer({ freeShippingFrom }: { freeShippingFrom?: number }) {
+  const t = useTranslations("cart");
   const open = useUI((s) => s.cartOpen);
   const setOpen = useUI((s) => s.setCartOpen);
   const hydrated = useHasHydrated();
@@ -26,20 +28,20 @@ export function CartDrawer({ freeShippingFrom }: { freeShippingFrom?: number }) 
 
   return (
     <Sheet open={open} onOpenChange={setOpen}>
-      <SheetContent title={`Your cart${hydrated && lines.length ? ` (${lines.reduce((n, l) => n + l.quantity, 0)})` : ""}`} description="Items in your cart">
+      <SheetContent title={`${t("title")}${hydrated && lines.length ? ` (${lines.reduce((n, l) => n + l.quantity, 0)})` : ""}`} description={t("description")}>
         {!hydrated || lines.length === 0 ? (
           <div className="flex flex-1 flex-col items-center justify-center gap-3 p-8 text-center">
             <span className="grid size-14 place-items-center rounded-full bg-tile"><ShoppingBag className="size-6 text-muted-foreground" /></span>
-            <p className="font-semibold">Your cart is empty</p>
-            <p className="text-sm text-muted-foreground">Add something you like and it will show up here.</p>
-            <SheetClose asChild><Link href="/products" className={buttonVariants({ className: "mt-2" })}>Browse products</Link></SheetClose>
+            <p className="font-semibold">{t("empty")}</p>
+            <p className="text-sm text-muted-foreground">{t("emptyHint")}</p>
+            <SheetClose asChild><Link href="/products" className={buttonVariants({ className: "mt-2" })}>{t("browse")}</Link></SheetClose>
           </div>
         ) : (
           <>
             {freeShippingFrom ? (
               <div className="border-b px-5 py-3">
-                <p className="text-xs">{remaining > 0 ? <>Add <Money amount={remaining} className="font-semibold" /> more for free delivery</> : <span className="font-medium text-success">You've unlocked free delivery</span>}</p>
-                <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-muted" role="progressbar" aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100} aria-label="Progress to free delivery">
+                <p className="text-xs">{remaining > 0 ? t.rich("addForFree", { amount: () => <Money amount={remaining} className="font-semibold" /> }) : <span className="font-medium text-success">{t("unlocked")}</span>}</p>
+                <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-muted" role="progressbar" aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100} aria-label={t("progress")}>
                   <div className="h-full rounded-full bg-primary transition-all" style={{ width: `${progress}%` }} />
                 </div>
               </div>
@@ -49,13 +51,13 @@ export function CartDrawer({ freeShippingFrom }: { freeShippingFrom?: number }) 
             </ul>
             <div className="space-y-3 border-t p-5">
               {error && <p role="alert" className="text-xs text-sale">{error}</p>}
-              {hasBlockingIssue && <p role="alert" className="text-xs text-sale">Some items need attention before you can check out.</p>}
-              <div className="flex items-center justify-between text-sm"><span className="text-muted-foreground">Subtotal</span>{loading ? <Skeleton className="h-5 w-20" /> : <Money amount={total} className="text-base font-semibold" />}</div>
-              <p className="text-xs text-muted-foreground">Shipping and promo codes are applied at checkout.</p>
+              {hasBlockingIssue && <p role="alert" className="text-xs text-sale">{t("attention")}</p>}
+              <div className="flex items-center justify-between text-sm"><span className="text-muted-foreground">{t("subtotal")}</span>{loading ? <Skeleton className="h-5 w-20" /> : <Money amount={total} className="text-base font-semibold" />}</div>
+              <p className="text-xs text-muted-foreground">{t("checkoutHint")}</p>
               <SheetClose asChild>
-                <Link href="/checkout" aria-disabled={hasBlockingIssue} className={cn(buttonVariants({ size: "lg" }), "w-full", hasBlockingIssue && "pointer-events-none opacity-50")}>Checkout</Link>
+                <Link href="/checkout" aria-disabled={hasBlockingIssue} className={cn(buttonVariants({ size: "lg" }), "w-full", hasBlockingIssue && "pointer-events-none opacity-50")}>{t("checkout")}</Link>
               </SheetClose>
-              <SheetClose asChild><Link href="/cart" className={cn(buttonVariants({ variant: "outline", size: "lg" }), "w-full")}>View cart</Link></SheetClose>
+              <SheetClose asChild><Link href="/cart" className={cn(buttonVariants({ variant: "outline", size: "lg" }), "w-full")}>{t("viewCart")}</Link></SheetClose>
             </div>
           </>
         )}

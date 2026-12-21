@@ -10,10 +10,12 @@ import { UserMenu } from "./user-menu";
 import { WishlistLink } from "./wishlist-link";
 import { StickyHeader } from "./sticky-header";
 import { LanguageSwitcher } from "./language-switcher";
+import { getTranslations } from "next-intl/server";
 
-export function Navbar({ site, categories, locale }: { site: SiteSettings; categories: Category[]; locale: "en" | "ar" | "fr" }) {
+export async function Navbar({ site, categories, locale }: { site: SiteSettings; categories: Category[]; locale: "en" | "ar" | "fr" }) {
+  const t = await getTranslations("nav");
   const logo = (
-    <Link href="/" className="flex items-center gap-2 text-lg font-bold tracking-tight" aria-label={`${site.storeName} home`}>
+    <Link href="/" className="flex items-center gap-2 text-lg font-bold tracking-tight" aria-label={`${site.storeName} ${t("home")}`}>
       {site.logoLight || site.logoDark ? (
         <>
           {site.logoLight && <Img image={site.logoLight} sizes="140px" priority className={`h-8 w-auto bg-transparent ${site.logoDark ? "dark:hidden" : ""}`} />}
@@ -28,11 +30,11 @@ export function Navbar({ site, categories, locale }: { site: SiteSettings; categ
       <div className="container flex h-16 items-center gap-2">
         <MobileMenu categories={categories} storeName={site.storeName} locale={locale} />
         {logo}
-        <nav aria-label="Primary" className="ms-6 hidden items-center gap-1 lg:flex">
-          <Link href="/products" className={link}>Shop</Link>
+        <nav aria-label={t("primary")} className="ms-6 hidden items-center gap-1 lg:flex">
+          <Link href="/products" className={link}>{t("shop")}</Link>
           <MegaMenu categories={categories} />
-          <Link href="/products?onSale=true" className={`${link} text-sale`}>Sale</Link>
-          <Link href="/about" className={link}>About</Link>
+          <Link href="/products?onSale=true" className={`${link} text-sale`}>{t("sale")}</Link>
+          <Link href="/about" className={link}>{t("about")}</Link>
         </nav>
         <div className="ms-auto flex items-center gap-1">
           <LanguageSwitcher locale={locale} />

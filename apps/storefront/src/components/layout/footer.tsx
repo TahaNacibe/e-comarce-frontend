@@ -4,6 +4,7 @@ import { Facebook, Instagram, Linkedin, Link2, MessageCircle, Music2, Send, Twit
 import type { SiteSettings } from "@repo/shared";
 import { TrustBadges } from "@/components/home/trust-badges";
 import { NewsletterForm } from "./newsletter-form";
+import { getTranslations } from "next-intl/server";
 
 const SOCIAL: Record<SiteSettings["socials"][number]["platform"], { icon: LucideIcon; label: string }> = {
   facebook: { icon: Facebook, label: "Facebook" }, instagram: { icon: Instagram, label: "Instagram" }, x: { icon: Twitter, label: "X" },
@@ -14,6 +15,7 @@ const SOCIAL: Record<SiteSettings["socials"][number]["platform"], { icon: Lucide
 export async function Footer({ site }: { site: SiteSettings }) {
   const localeCookie = (await cookies()).get("locale")?.value;
   const locale = localeCookie === "ar" || localeCookie === "fr" ? localeCookie : "en";
+  const t = await getTranslations("footer");
   return (
     <footer className="mt-24">
       <TrustBadges settings={site} />
@@ -23,7 +25,7 @@ export async function Footer({ site }: { site: SiteSettings }) {
             <p className="text-lg font-bold">{site.storeName}</p>
             {site.footer.about && <p className="max-w-xs text-sm text-muted-foreground">{site.footer.about[locale]}</p>}
             <div>
-              <p className="mb-2 text-sm font-medium">Get news and offers</p>
+              <p className="mb-2 text-sm font-medium">{t("getNews")}</p>
               <NewsletterForm />
             </div>
           </div>
@@ -36,7 +38,7 @@ export async function Footer({ site }: { site: SiteSettings }) {
         </div>
         <div className="flex flex-col gap-4 py-8 text-sm text-muted-foreground md:flex-row md:items-center md:justify-between">
           <div className="space-y-1">
-            <p>© {new Date().getFullYear()} {site.storeName}. All rights reserved.</p>
+            <p>© {new Date().getFullYear()} {site.storeName}. {t("rights")}.</p>
             <p className="flex flex-wrap gap-x-4">
               {site.contact.email && <a href={`mailto:${site.contact.email}`} className="hover:text-foreground">{site.contact.email}</a>}
               {site.contact.phone && <a href={`tel:${site.contact.phone.replace(/\s/g, "")}`} className="hover:text-foreground">{site.contact.phone}</a>}

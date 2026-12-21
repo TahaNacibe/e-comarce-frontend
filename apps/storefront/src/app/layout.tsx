@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import { IBM_Plex_Sans_Arabic } from "next/font/google";
 import { GeistSans } from "geist/font/sans";
 import { NextIntlClientProvider } from "next-intl";
+import { getTranslations } from "next-intl/server";
 import { getCategories, getDeliveryOptions, getSite } from "@/lib/api/endpoints";
 import { Providers } from "@/components/common/providers";
 import { AnnouncementBar } from "@/components/layout/announcement-bar";
@@ -32,6 +33,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const localeCookie = (await cookies()).get("locale")?.value;
   const locale = localeCookie === "ar" || localeCookie === "fr" ? localeCookie : "en";
   const messages = (await import(`../../messages/${locale}.json`)).default;
+  const t = await getTranslations("common");
   const [site, categories, delivery] = await Promise.all([getSite(), getCategories(), getDeliveryOptions().catch(() => [])]);
   const thresholds = delivery.filter((d) => d.isActive && d.freeAbove).map((d) => d.freeAbove as number);
   const freeShippingFrom = thresholds.length ? Math.min(...thresholds) : undefined;
@@ -42,7 +44,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <body className={`min-h-dvh ${locale === "ar" ? "font-arabic" : "font-sans"}`}>
         <NextIntlClientProvider locale={locale} messages={messages}>
           <Providers currency={site.currency} features={site.features}>
-            <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-[100] focus:rounded-full focus:bg-primary focus:px-4 focus:py-2 focus:text-primary-foreground">Skip to content</a>
+            <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-[100] focus:rounded-full focus:bg-primary focus:px-4 focus:py-2 focus:text-primary-foreground">{t("skipToContent")}</a>
             <AnnouncementBar bar={site.announcementBar} />
             <Navbar site={site} categories={topLevel} locale={locale} />
             <main id="main">{children}</main>

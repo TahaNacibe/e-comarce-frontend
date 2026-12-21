@@ -2,6 +2,7 @@
   "nav": {
     "primary": "Principale",
     "mobile": "Mobile",
+    "home": "Accueil",
     "shop": "Boutique",
     "sale": "Soldes",
     "about": "À propos",
@@ -10,6 +11,8 @@
     "openMenu": "Ouvrir le menu",
     "siteNavigation": "Navigation du site",
     "allCategory": "Tous {category}",
+    "categories": "Catégories",
+    "viewAllCategory": "Voir toutes les {category}",
     "language": "Langue"
   },
   "common": {
@@ -19,9 +22,37 @@
     "newsletter": "Newsletter",
     "loading": "Chargement",
     "error": "Une erreur est survenue",
-    "notFound": "Page introuvable"
+    "notFound": "Page introuvable",
+    "home": "Accueil",
+    "products": "Produits",
+    "search": "Rechercher",
+    "theme": "Thème",
+    "cart": "Panier",
+    "wishlist": "Liste de souhaits",
+    "account": "Compte",
+    "close": "Fermer",
+    "backToTop": "Retour en haut",
+    "whyShopWithUs": "Pourquoi acheter chez nous"
   },
-  "cart": { "cart": "Panier", "empty": "Votre panier est vide" },
+  "footer": {
+    "getNews": "Recevez nos actualités et offres",
+    "rights": "Tous droits réservés"
+  },
+  "cart": {
+    "title": "Votre panier",
+    "description": "Articles dans votre panier",
+    "empty": "Votre panier est vide",
+    "emptyHint": "Ajoutez un article que vous aimez pour le retrouver ici.",
+    "browse": "Parcourir les produits",
+    "addForFree": "Ajoutez {amount} de plus pour profiter de la livraison gratuite",
+    "unlocked": "Vous avez obtenu la livraison gratuite",
+    "progress": "Progression vers la livraison gratuite",
+    "attention": "Certains articles nécessitent votre attention avant le paiement.",
+    "subtotal": "Sous-total",
+    "checkoutHint": "Les frais de livraison et les codes promo sont appliqués au paiement.",
+    "checkout": "Paiement",
+    "viewCart": "Voir le panier"
+  },
   "checkout": { "checkout": "Paiement" },
   "account": { "account": "Compte" },
   "auth": { "login": "Connexion", "register": "Inscription" }

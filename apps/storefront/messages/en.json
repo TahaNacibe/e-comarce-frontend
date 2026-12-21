@@ -2,6 +2,7 @@
   "nav": {
     "primary": "Primary",
     "mobile": "Mobile",
+    "home": "Home",
     "shop": "Shop",
     "sale": "Sale",
     "about": "About",
@@ -10,6 +11,8 @@
     "openMenu": "Open menu",
     "siteNavigation": "Site navigation",
     "allCategory": "All {category}",
+    "categories": "Categories",
+    "viewAllCategory": "View all {category}",
     "language": "Language"
   },
   "common": {
@@ -19,9 +22,37 @@
     "newsletter": "Newsletter",
     "loading": "Loading",
     "error": "Something went wrong",
-    "notFound": "Page not found"
+    "notFound": "Page not found",
+    "home": "Home",
+    "products": "Products",
+    "search": "Search",
+    "theme": "Theme",
+    "cart": "Cart",
+    "wishlist": "Wishlist",
+    "account": "Account",
+    "close": "Close",
+    "backToTop": "Back to top",
+    "whyShopWithUs": "Why shop with us"
   },
-  "cart": { "cart": "Cart", "empty": "Your cart is empty" },
+  "footer": {
+    "getNews": "Get news and offers",
+    "rights": "All rights reserved"
+  },
+  "cart": {
+    "title": "Your cart",
+    "description": "Items in your cart",
+    "empty": "Your cart is empty",
+    "emptyHint": "Add something you like and it will show up here.",
+    "browse": "Browse products",
+    "addForFree": "Add {amount} more for free delivery",
+    "unlocked": "You've unlocked free delivery",
+    "progress": "Progress to free delivery",
+    "attention": "Some items need attention before you can check out.",
+    "subtotal": "Subtotal",
+    "checkoutHint": "Shipping and promo codes are applied at checkout.",
+    "checkout": "Checkout",
+    "viewCart": "View cart"
+  },
   "checkout": { "checkout": "Checkout" },
   "account": { "account": "Account" },
   "auth": { "login": "Login", "register": "Register" }
