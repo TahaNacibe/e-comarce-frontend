@@ -3,8 +3,8 @@ import type { Config } from "tailwindcss";
 const config: Config = {
   darkMode: "class",
   content: ["./src/**/*.{ts,tsx}"],
+  corePlugins: { container: false },
   theme: {
-    container: { center: true, padding: { DEFAULT: "1rem", md: "1.5rem" }, screens: { "2xl": "1360px" } },
     extend: {
       colors: {
         background: "hsl(var(--background))", foreground: "hsl(var(--foreground))",

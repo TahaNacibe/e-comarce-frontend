@@ -51,7 +51,7 @@ export default async function ProductPage({ params }: Props) {
         ...(parent ? [{ label: parent.name, href: `/products?category=${parent.slug}` }] : []), ...(cat ? [{ label: cat.name, href: `/products?category=${cat.slug}` }] : []), { label: product.title }]} />
       <div className="mt-6"><ProductView product={product} reviewCount={reviews?.summary.count ?? 0} /></div>
 
-      <section className="mt-16 max-w-3xl" aria-labelledby="desc"><h2 id="desc" className="text-xl font-semibold">Description</h2>
+      <section className="mt-16" aria-labelledby="desc"><h2 id="desc" className="text-xl font-semibold">Description</h2>
         <div className="mt-4 space-y-4 text-muted-foreground">{product.description.split(/\n{2,}/).map((t, i) => <p key={i}>{t}</p>)}</div>
         {product.tags.length > 0 && <ul className="mt-5 flex flex-wrap gap-2">{product.tags.filter(Boolean).map((t) => <li key={t} className="rounded-full bg-tile px-3 py-1 text-xs">{t}</li>)}</ul>}
       </section>

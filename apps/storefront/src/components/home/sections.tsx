@@ -103,7 +103,7 @@ function RichText({ s }: { s: HomeSectionData }) {
   const content = typeof raw === "string" ? raw : "";
   if (!content) return null;
   return (
-    <section className="container max-w-3xl py-10">
+    <section className="container py-10">
       <Heading title={s.title} />
       <div className="space-y-4 text-muted-foreground">{content.split(/\n{2,}/).map((p, i) => <p key={i}>{p}</p>)}</div>
     </section>

@@ -17,7 +17,7 @@ export default async function Success({ searchParams }: { searchParams: Promise<
   await requireUser(`/checkout/success?id=${encodeURIComponent(id)}`);
   const order = await getMyOrder(id).catch((e) => { if (e instanceof ApiError && e.code === "NOT_FOUND") notFound(); throw e; });
   return (
-    <div className="container max-w-2xl py-14">
+    <div className="container py-14">
       <div className="text-center"><CheckCircle2 className="mx-auto size-14 text-success" aria-hidden /><h1 className="mt-4 text-3xl font-semibold tracking-tight">Thank you, your order is in</h1>
         <p className="mt-2 text-muted-foreground">Order <span className="font-semibold text-foreground">{order.number}</span>. We'll confirm it shortly. Pay <Money amount={order.total} className="font-semibold text-foreground" /> in cash on delivery.</p></div>
       <ul className="mt-8 divide-y rounded-3xl bg-tile px-6">

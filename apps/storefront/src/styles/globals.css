@@ -45,6 +45,10 @@
 }
 
 @layer components {
+  .container { width: 100%; padding-left: 1rem; padding-right: 1rem; }
+  @media (min-width: 768px) {
+    .container { padding-left: 1.5rem; padding-right: 1.5rem; }
+  }
   .skeleton { @apply relative overflow-hidden rounded-xl bg-muted; }
   .skeleton::after { content: ""; @apply absolute inset-0 -translate-x-full animate-shimmer; background: linear-gradient(90deg, transparent, hsl(var(--background) / .55), transparent); }
   .no-scrollbar::-webkit-scrollbar { display: none; }
