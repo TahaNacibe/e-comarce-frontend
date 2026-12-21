@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Minus, Plus, ShoppingBag, Truck } from "lucide-react";
+import { Minus, Plus, ShoppingBag } from "lucide-react";
 import { toast } from "sonner";
 import type { Product } from "@repo/shared";
 import { Gallery } from "./gallery";
@@ -120,7 +120,6 @@ export function ProductView({ product, reviewCount }: { product: Product; review
           <WishlistButton productId={product.id} title={product.title} className="size-12 border" />
         </div>
         <Button variant="outline" size="lg" className="mt-3 w-full" disabled={complete && state.kind === "OUT"} onClick={() => { if (addToCart()) router.push("/checkout"); }}>Buy now</Button>
-        <p className="mt-5 flex items-center gap-2 text-sm text-muted-foreground"><Truck className="size-4" />Free delivery on qualifying orders. Pay on delivery.</p>
       </div>
 
       {!ctaVisible && (

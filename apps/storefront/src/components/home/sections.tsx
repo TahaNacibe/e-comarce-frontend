@@ -120,7 +120,7 @@ export function SectionRenderer({ sections, site }: { sections: HomeSectionData[
           case "CATEGORY_TILES": return <CategoryTiles key={s.id} s={s} />;
           case "PRODUCT_RAIL": return <ProductRail key={s.id} s={s} />;
           case "DEAL_BANNER": return <DealBanner key={s.id} s={s} />;
-          case "TRUST_BADGES": return <TrustBadges key={s.id} badges={site.trustBadges} />;
+          case "TRUST_BADGES": return <TrustBadges key={s.id} settings={site} />;
           case "REVIEWS_STRIP": return site.features.reviewsEnabled ? <ReviewsStrip key={s.id} s={s} /> : null;
           case "NEWSLETTER": return <Newsletter key={s.id} s={s} />;
           case "RICH_TEXT": return <RichText key={s.id} s={s} />;

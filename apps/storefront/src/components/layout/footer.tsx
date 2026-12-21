@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { cookies } from "next/headers";
 import { Facebook, Instagram, Linkedin, Link2, MessageCircle, Music2, Send, Twitter, Youtube, type LucideIcon } from "lucide-react";
 import type { SiteSettings } from "@repo/shared";
 import { TrustBadges } from "@/components/home/trust-badges";
@@ -10,24 +11,26 @@ const SOCIAL: Record<SiteSettings["socials"][number]["platform"], { icon: Lucide
   whatsapp: { icon: MessageCircle, label: "WhatsApp" }, telegram: { icon: Send, label: "Telegram" }, other: { icon: Link2, label: "Link" },
 };
 
-export function Footer({ site }: { site: SiteSettings }) {
+export async function Footer({ site }: { site: SiteSettings }) {
+  const localeCookie = (await cookies()).get("locale")?.value;
+  const locale = localeCookie === "ar" || localeCookie === "fr" ? localeCookie : "en";
   return (
     <footer className="mt-24">
-      <TrustBadges badges={site.trustBadges} />
+      <TrustBadges settings={site} />
       <div className="container">
         <div className="grid gap-10 rounded-3xl bg-tile p-8 md:grid-cols-[1.4fr_repeat(3,1fr)] md:p-12">
           <div className="space-y-4">
             <p className="text-lg font-bold">{site.storeName}</p>
-            {site.footer.about && <p className="max-w-xs text-sm text-muted-foreground">{site.footer.about}</p>}
+            {site.footer.about && <p className="max-w-xs text-sm text-muted-foreground">{site.footer.about[locale]}</p>}
             <div>
               <p className="mb-2 text-sm font-medium">Get news and offers</p>
               <NewsletterForm />
             </div>
           </div>
           {site.footer.columns.map((col) => (
-            <nav key={col.title} aria-label={col.title}>
-              <p className="mb-3 text-sm font-semibold">{col.title}</p>
-              <ul className="space-y-2">{col.links.map((l) => <li key={l.href + l.label}><Link href={l.href} className="text-sm text-muted-foreground hover:text-foreground">{l.label}</Link></li>)}</ul>
+            <nav key={col.title[locale]} aria-label={col.title[locale]}>
+              <p className="mb-3 text-sm font-semibold">{col.title[locale]}</p>
+              <ul className="space-y-2">{col.links.map((l) => <li key={l.href + l.label[locale]}><Link href={l.href} className="text-sm text-muted-foreground hover:text-foreground">{l.label[locale]}</Link></li>)}</ul>
             </nav>
           ))}
         </div>

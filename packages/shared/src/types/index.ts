@@ -4,6 +4,8 @@ import type { Role, UserStatus, ProductStatus, OrderStatus, PaymentMethod, Payme
 export type ID = string;
 export type ISODate = string;
 export type Money = number;
+export type Locale = "en" | "ar" | "fr";
+export type LocalizedText = Record<Locale, string>;
 
 export interface ImageAsset { url: string; publicId: string; width: number; height: number; alt?: string }
 
@@ -89,13 +91,14 @@ export interface Review {
 
 export interface SiteSettings {
   storeName: string; logoLight?: ImageAsset; logoDark?: ImageAsset; favicon?: ImageAsset; tagline?: string;
-  announcementBar?: { text: string; href?: string; isActive: boolean };
+  announcementBar?: { text: LocalizedText; href?: string; isActive: boolean };
   contact: { phone?: string; email?: string; address?: string };
   socials: { platform: "facebook" | "instagram" | "x" | "tiktok" | "youtube" | "linkedin" | "whatsapp" | "telegram" | "other"; url: string; label?: string }[];
   map?: { lat: number; lng: number; label?: string; zoom?: number; embedUrl?: string };
   currency: { code: string; symbol: string; position: "BEFORE" | "AFTER"; decimals: number };
-  footer: { about?: string; columns: { title: string; links: { label: string; href: string }[] }[] };
-  trustBadges: { icon: string; title: string; text: string }[];
+  footer: { about?: LocalizedText; columns: { title: LocalizedText; links: { label: LocalizedText; href: string }[] }[] };
+  trustBadgesEnabled: boolean;
+  trustBadges: { id: string; icon: string; title: LocalizedText; text: LocalizedText; isActive: boolean }[];
   seo: { title?: string; description?: string; ogImage?: ImageAsset };
   features: { reviewsEnabled: boolean; reviewsRequirePurchase: boolean; reviewsAutoApprove: boolean; wishlistEnabled: boolean; guestCheckout: boolean };
   orderNumberPrefix: string;

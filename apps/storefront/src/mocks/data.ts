@@ -148,24 +148,33 @@ export const reviews: Review[] = products.flatMap((p, pi) =>
 /* ---------- site settings ---------- */
 export const site: SiteSettings = {
   storeName: "Nordlane", tagline: "Everyday clothes, made to last.",
-  announcementBar: { text: "Free delivery on orders over $150", href: "/products?sort=createdAt:desc", isActive: true },
+  announcementBar: {
+    text: { en: "Free delivery on orders over $150", ar: "توصيل مجاني للطلبات التي تزيد عن 150 دولارا", fr: "Livraison gratuite pour les commandes de plus de 150 $" },
+    href: "/products?sort=createdAt:desc",
+    isActive: true,
+  },
   contact: { phone: "+1 555 010 2030", email: "hello@nordlane.example", address: "12 Harbour Street, Portland, OR" },
   socials: [{ platform: "instagram", url: "https://instagram.com/" }, { platform: "x", url: "https://x.com/" }, { platform: "youtube", url: "https://youtube.com/" }],
   map: { lat: 45.5231, lng: -122.6765, label: "Nordlane studio", zoom: 14 },
   currency: { code: "USD", symbol: "$", position: "BEFORE", decimals: 2 },
   footer: {
-    about: "Nordlane designs everyday clothing that is cut well, made to be repaired, and priced fairly.",
+    about: {
+      en: "Nordlane designs everyday clothing that is cut well, made to be repaired, and priced fairly.",
+      ar: "تصمم نوردلين ملابس يومية محكمة القص قابلة للإصلاح وأسعارها مناسبة.",
+      fr: "Nordlane crée des vêtements de tous les jours bien coupés, réparables et proposés à un prix juste.",
+    },
     columns: [
-      { title: "Shop", links: [{ label: "New arrivals", href: "/products?sort=createdAt:desc" }, { label: "Best sellers", href: "/products?sort=soldCount:desc" }, { label: "Sale", href: "/products?onSale=true" }] },
-      { title: "Company", links: [{ label: "About", href: "/about" }, { label: "Contact", href: "/contact" }] },
-      { title: "Account", links: [{ label: "My orders", href: "/account/orders" }, { label: "Wishlist", href: "/account/wishlist" }] },
+      { title: { en: "Shop", ar: "التسوق", fr: "Boutique" }, links: [{ label: { en: "New arrivals", ar: "وصل حديثا", fr: "Nouveautés" }, href: "/products?sort=createdAt:desc" }, { label: { en: "Best sellers", ar: "الأكثر مبيعا", fr: "Meilleures ventes" }, href: "/products?sort=soldCount:desc" }, { label: { en: "Sale", ar: "تخفيضات", fr: "Soldes" }, href: "/products?onSale=true" }] },
+      { title: { en: "Company", ar: "الشركة", fr: "Entreprise" }, links: [{ label: { en: "About", ar: "من نحن", fr: "À propos" }, href: "/about" }, { label: { en: "Contact", ar: "اتصل بنا", fr: "Contact" }, href: "/contact" }] },
+      { title: { en: "Account", ar: "الحساب", fr: "Compte" }, links: [{ label: { en: "My orders", ar: "طلباتي", fr: "Mes commandes" }, href: "/account/orders" }, { label: { en: "Wishlist", ar: "قائمة الرغبات", fr: "Liste de souhaits" }, href: "/account/wishlist" }] },
     ],
   },
+  trustBadgesEnabled: true,
   trustBadges: [
-    { icon: "truck", title: "Free shipping", text: "On orders over $150" },
-    { icon: "credit-card", title: "Flexible payment", text: "Pay on delivery" },
-    { icon: "headphones", title: "24/7 support", text: "We reply within a day" },
-    { icon: "rotate-ccw", title: "Easy returns", text: "30 days, no questions" },
+    { id: "free-shipping", icon: "truck", title: { en: "Free shipping", ar: "الشحن المجاني", fr: "Livraison gratuite" }, text: { en: "On orders over $150", ar: "للطلبات التي تزيد عن 150 دولارا", fr: "Pour les commandes de plus de 150 $" }, isActive: true },
+    { id: "flexible-payment", icon: "credit-card", title: { en: "Flexible payment", ar: "دفع مرن", fr: "Paiement flexible" }, text: { en: "Pay on delivery", ar: "الدفع عند الاستلام", fr: "Paiement à la livraison" }, isActive: true },
+    { id: "support", icon: "headphones", title: { en: "24/7 support", ar: "دعم على مدار الساعة", fr: "Support 24h/24" }, text: { en: "We reply within a day", ar: "نرد خلال يوم واحد", fr: "Nous répondons sous un jour" }, isActive: true },
+    { id: "easy-returns", icon: "rotate-ccw", title: { en: "Easy returns", ar: "إرجاع سهل", fr: "Retours faciles" }, text: { en: "30 days, no questions", ar: "30 يوما دون أسئلة", fr: "30 jours, sans questions" }, isActive: true },
   ],
   seo: { title: "Nordlane | Everyday clothes, made to last", description: "Well cut basics, outerwear and accessories." },
   features: { reviewsEnabled: true, reviewsRequirePurchase: false, reviewsAutoApprove: false, wishlistEnabled: true, guestCheckout: false },

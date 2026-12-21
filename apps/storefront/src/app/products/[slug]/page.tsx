@@ -67,7 +67,7 @@ export default async function ProductPage({ params }: Props) {
         <section className="mt-16" aria-labelledby="rel"><h2 id="rel" className="mb-6 text-xl font-semibold">You may also like</h2>
           <ScrollRail label="Related products">{related.map((p) => <ProductCard key={p.id} product={p} />)}</ScrollRail></section>
       )}
-      <TrustBadges badges={site.trustBadges} />
+      <TrustBadges settings={site} />
     </div>
   );
 }
