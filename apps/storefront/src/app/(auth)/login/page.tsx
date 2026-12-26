@@ -3,11 +3,16 @@ import { redirect } from "next/navigation";
 import { getCurrentUser, safeNext } from "@/lib/auth/session";
 import { first, type SearchParamsInput } from "@/lib/utils";
 import { LoginForm } from "@/components/account/auth-forms";
+import { getTranslations } from "next-intl/server";
 
-export const metadata: Metadata = { title: "Sign in", robots: { index: false } };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("auth");
+  return { title: t("signIn"), robots: { index: false } };
+}
 export default async function Page({ searchParams }: { searchParams: Promise<SearchParamsInput> }) {
+  const t = await getTranslations("auth");
   const sp = await searchParams; const next = safeNext(first(sp.next));
   if (await getCurrentUser()) redirect(next);
   void sp;
-  return (<><h1 className="text-2xl font-semibold tracking-tight">Sign in</h1><p className="mb-6 mt-1 text-sm text-muted-foreground">Welcome back. Sign in to track orders and save favorites.</p><LoginForm next={next} /></>);
+  return (<><h1 className="text-2xl font-semibold tracking-tight">{t("signIn")}</h1><p className="mb-6 mt-1 text-sm text-muted-foreground">{t("welcomeBack")}</p><LoginForm next={next} /></>);
 }

@@ -15,6 +15,11 @@ pnpm e2e             # Playwright smoke test (needs `npx playwright install` fir
 Demo login on the mock: `demo@nordlane.example` / `password123`.
 Promo codes on the mock: `SAVE10`, `WELCOME5`, `FREESHIP`, `OLDCODE` (expired).
 
+## Storefront identity
+Editable identity settings (name, logos, favicon, tagline, brand color, and SEO) come from the controller's `/public/site` settings.
+For deploy-specific defaults or identity values that aren't managed by the controller, edit `src/config/storefront.ts`.
+Controller values take precedence over configured defaults. `NEXT_PUBLIC_SITE_URL` can override the config's local site URL.
+
 ## What is built
 P0 foundation (shared package, theme, API client, stores, mocks) · P1 navbar + animated mega menu, home sections, listing with
 URL-driven filters, product page, cart drawer + page · P2 promo codes, checkout (COD), order confirmation, auth, account

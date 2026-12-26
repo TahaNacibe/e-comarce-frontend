@@ -14,17 +14,15 @@ import { cn } from "@/lib/utils";
 import { useTranslations } from "next-intl";
 
 /** Quick cart. Opening it triggers server validation (prices, stock). */
-export function CartDrawer({ freeShippingFrom }: { freeShippingFrom?: number }) {
+export function CartDrawer() {
   const t = useTranslations("cart");
   const open = useUI((s) => s.cartOpen);
   const setOpen = useUI((s) => s.setCartOpen);
   const hydrated = useHasHydrated();
   const lines = useCart((s) => s.lines);
   const subtotal = useCart(selectSubtotal);
-  const { quote, loading, error, hasBlockingIssue } = useCartValidation(open && hydrated);
-  const total = quote?.lines.reduce((n, l) => n + l.lineTotal, 0) ?? subtotal;
-  const remaining = freeShippingFrom ? Math.max(0, freeShippingFrom - total) : 0;
-  const progress = freeShippingFrom ? Math.min(100, Math.round((total / freeShippingFrom) * 100)) : 0;
+  const { lines: validatedLines, loading, error, hasBlockingIssue } = useCartValidation(open && hydrated);
+  const total = validatedLines?.reduce((n, l) => n + l.lineTotal, 0) ?? subtotal;
 
   return (
     <Sheet open={open} onOpenChange={setOpen}>
@@ -38,16 +36,8 @@ export function CartDrawer({ freeShippingFrom }: { freeShippingFrom?: number }) 
           </div>
         ) : (
           <>
-            {freeShippingFrom ? (
-              <div className="border-b px-5 py-3">
-                <p className="text-xs">{remaining > 0 ? t.rich("addForFree", { amount: () => <Money amount={remaining} className="font-semibold" /> }) : <span className="font-medium text-success">{t("unlocked")}</span>}</p>
-                <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-muted" role="progressbar" aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100} aria-label={t("progress")}>
-                  <div className="h-full rounded-full bg-primary transition-all" style={{ width: `${progress}%` }} />
-                </div>
-              </div>
-            ) : null}
             <ul className="flex-1 divide-y overflow-y-auto px-5">
-              {lines.map((l) => <CartLineRow key={l.variantId} line={l} compact quoteLine={quote?.lines.find((q) => q.variantId === l.variantId)} />)}
+              {lines.map((l) => <CartLineRow key={l.variantId} line={l} compact quoteLine={validatedLines?.find((q) => q.variantId === l.variantId)} />)}
             </ul>
             <div className="space-y-3 border-t p-5">
               {error && <p role="alert" className="text-xs text-sale">{error}</p>}

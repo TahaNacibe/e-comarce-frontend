@@ -1,5 +1,6 @@
 import { http, HttpResponse, type HttpHandler } from "msw";
-import type { AuthTokens, ErrorCode, Order, PageMeta, Product, Quote, QuoteLine, Review, Variant, CartLineInput, Address } from "@repo/shared";
+import type { AuthTokens, DeliveryDestination, ErrorCode, Order, PageMeta, Product, Quote, QuoteLine, Review, Variant, CartLineInput, Address } from "@repo/shared";
+import { deliveryOptionsForDestination } from "@/lib/delivery-options";
 import {
   addresses, categoryTree, deliveryOptions, flatCategories, homeSections, orders, products, reviews, site, toCard, users, wishlists,
 } from "./data";
@@ -51,7 +52,7 @@ const PROMOS: Record<string, { type: "PERCENT" | "FIXED" | "FREE_SHIPPING"; valu
 };
 const activeDelivery = () => (process.env.MOCK_NO_DELIVERY === "true" ? [] : deliveryOptions);
 
-function buildQuote(lines: CartLineInput[], promoCode?: string, deliveryOptionId?: string): { quote?: Quote; promoError?: string } {
+function buildQuote(lines: CartLineInput[], promoCode?: string, deliveryOptionId?: string, destination?: DeliveryDestination): { quote?: Quote; promoError?: string } {
   const qLines: QuoteLine[] = [];
   for (const l of lines) {
     const p = products.find((x) => x.id === l.productId); const v = p?.variants?.find((x) => x.id === l.variantId);
@@ -76,7 +77,7 @@ function buildQuote(lines: CartLineInput[], promoCode?: string, deliveryOptionId
       if (def.type === "FREE_SHIPPING") freeShip = true;
     }
   }
-  const opt = activeDelivery().find((d) => d.id === deliveryOptionId);
+  const opt = deliveryOptionsForDestination(activeDelivery(), destination).find((d) => d.id === deliveryOptionId);
   const shippingFee = !opt || freeShip || (opt.freeAbove !== undefined && afterOffers - promoDiscount >= opt.freeAbove) ? 0 : opt.price;
   return { quote: { lines: qLines, subtotal, offerDiscount, promoDiscount, shippingFee, total: afterOffers - promoDiscount + shippingFee, promo }, promoError };
 }
@@ -107,15 +108,25 @@ function filterProducts(sp: URLSearchParams, skip: { price?: boolean; props?: bo
   }
   return list;
 }
-const SORTS: Record<string, (a: Product, b: Product) => number> = {
-  createdAt: (a, b) => +new Date(a.createdAt) - +new Date(b.createdAt), soldCount: (a, b) => a.soldCount - b.soldCount, ratingAvg: (a, b) => a.ratingAvg - b.ratingAvg,
-  price: (a, b) => a.priceMin - b.priceMin, discountPercent: (a, b) => (a.discountPercent ?? 0) - (b.discountPercent ?? 0), title: (a, b) => a.title.localeCompare(b.title),
-};
 function sortProducts(list: Product[], sort: string | null): Product[] {
-  const [field = "createdAt", dir = "desc"] = (sort ?? "createdAt:desc").split(",")[0]!.split(":");
-  const fn = SORTS[field]; const out = [...list];
-  if (fn) out.sort((a, b) => (dir === "asc" ? fn(a, b) : fn(b, a)));
-  return out;
+  const out = [...list];
+  switch (sort ?? "newest") {
+    case "price_asc":
+      return out.sort((a, b) => a.priceMin - b.priceMin);
+    case "price_desc":
+      return out.sort((a, b) => b.priceMax - a.priceMax);
+    case "best_selling":
+      return out.sort((a, b) => b.soldCount - a.soldCount);
+    case "top_rated":
+      return out.sort((a, b) => b.ratingAvg - a.ratingAvg || b.ratingCount - a.ratingCount);
+    case "discount":
+      return out.sort((a, b) => (b.discountPercent ?? 0) - (a.discountPercent ?? 0));
+    case "title_asc":
+      return out.sort((a, b) => a.title.localeCompare(b.title));
+    case "newest":
+    default:
+      return out.sort((a, b) => +new Date(b.createdAt) - +new Date(a.createdAt));
+  }
 }
 
 /* ---------- seed one order for the demo user ---------- */
@@ -205,11 +216,11 @@ export const handlers: HttpHandler[] = [
 
   http.post("*/api/v1/public/cart/validate", async ({ request }) => {
     const { lines } = (await request.json()) as { lines: CartLineInput[] };
-    return ok(buildQuote(lines).quote);
+    return ok(buildQuote(lines).quote?.lines ?? []);
   }),
   http.post("*/api/v1/public/checkout/quote", async ({ request }) => {
-    const b = (await request.json()) as { lines: CartLineInput[]; promoCode?: string; deliveryOptionId?: string };
-    const { quote, promoError } = buildQuote(b.lines, b.promoCode, b.deliveryOptionId);
+    const b = (await request.json()) as { lines: CartLineInput[]; promoCode?: string; deliveryOptionId?: string; destination?: DeliveryDestination };
+    const { quote, promoError } = buildQuote(b.lines, b.promoCode, b.deliveryOptionId, b.destination);
     if (promoError) return fail("PROMO_INVALID", 422, "Promo code can't be applied", { reason: promoError });
     return ok(quote);
   }),
@@ -221,22 +232,25 @@ export const handlers: HttpHandler[] = [
   }),
   http.post("*/api/v1/public/orders", async ({ request }) => {
     const a = authed(request); if (isResp(a)) return a;
-    const b = (await request.json()) as { lines: CartLineInput[]; promoCode?: string; deliveryOptionId?: string; paymentMethod: "COD"; shippingAddress: Order["shippingAddress"]; customerNote?: string; saveAddress?: boolean };
-    const { quote, promoError } = buildQuote(b.lines, b.promoCode, b.deliveryOptionId);
+    const b = (await request.json()) as { lines: CartLineInput[]; promoCode?: string; deliveryOptionId?: string; destination?: DeliveryDestination; paymentMethod: "COD"; address: Order["shippingAddress"]; customerNote?: string; saveAddress?: boolean };
+    const { quote, promoError } = buildQuote(b.lines, b.promoCode, b.deliveryOptionId, b.destination);
     if (promoError) return fail("PROMO_INVALID", 422, "Promo code can't be applied", { reason: promoError });
+    if (b.deliveryOptionId && !deliveryOptionsForDestination(activeDelivery(), b.destination).some((option) => option.id === b.deliveryOptionId)) {
+      return fail("VALIDATION_ERROR", 422, "Delivery option is not available for this destination");
+    }
     const bad = quote!.lines.filter((l) => !l.ok);
     if (bad.length) return fail("OUT_OF_STOCK", 409, "Some items are no longer available in that quantity", { lines: bad.map((l) => ({ variantId: l.variantId, available: l.available })) });
     for (const l of quote!.lines) { const v = products.find((p) => p.id === l.productId)!.variants!.find((x) => x.id === l.variantId)!; v.stock -= l.quantity; }
-    const opt = activeDelivery().find((d) => d.id === b.deliveryOptionId); const now = new Date().toISOString();
+    const opt = deliveryOptionsForDestination(activeDelivery(), b.destination).find((d) => d.id === b.deliveryOptionId); const now = new Date().toISOString();
     const order: Order = {
       id: `o-${orderSeq}`, number: `${site.orderNumberPrefix}${String(orderSeq++).padStart(6, "0")}`, userId: a.userId, status: "PENDING", paymentMethod: b.paymentMethod, paymentStatus: "UNPAID",
       items: quote!.lines.map((l) => ({ productId: l.productId, variantId: l.variantId, title: l.title, sku: products.find((p) => p.id === l.productId)!.variants!.find((v) => v.id === l.variantId)!.sku, image: l.image, options: l.options, unitPrice: l.unitPrice, quantity: l.quantity, lineTotal: l.lineTotal })),
       subtotal: quote!.subtotal, offerDiscount: quote!.offerDiscount, promoDiscount: quote!.promoDiscount, shippingFee: quote!.shippingFee, total: quote!.total, promoCode: quote!.promo?.code,
-      delivery: opt ? { optionId: opt.id, name: opt.name, price: quote!.shippingFee } : undefined, shippingAddress: b.shippingAddress, customerNote: b.customerNote,
+      delivery: opt ? { optionId: opt.id, name: opt.name, price: quote!.shippingFee } : undefined, shippingAddress: b.address, customerNote: b.customerNote,
       statusHistory: [{ status: "PENDING", at: now }], createdAt: now, updatedAt: now,
     };
     orders.unshift(order);
-    if (b.saveAddress) { const list = addresses.get(a.userId) ?? []; list.push({ ...b.shippingAddress, id: `a-${Date.now()}`, isDefault: list.length === 0 }); addresses.set(a.userId, list); }
+    if (b.saveAddress) { const list = addresses.get(a.userId) ?? []; list.push({ ...b.address, id: `a-${Date.now()}`, isDefault: list.length === 0 }); addresses.set(a.userId, list); }
     return ok(order, undefined, 201);
   }),
 

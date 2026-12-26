@@ -11,6 +11,7 @@ import { ProductCard } from "@/components/catalog/product-card";
 import { ScrollRail } from "@/components/home/scroll-rail";
 import { TrustBadges } from "@/components/home/trust-badges";
 import type { Product } from "@repo/shared";
+import { getTranslations } from "next-intl/server";
 
 export const revalidate = 60;
 type Props = { params: Promise<{ slug: string }> };
@@ -31,6 +32,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function ProductPage({ params }: Props) {
+  const t = await getTranslations("product");
+  const nav = await getTranslations("nav");
+  const common = await getTranslations("common");
   const { slug } = await params;
   const [product, site, related, categories] = await Promise.all([load(slug), getSite(), getRelated(slug).catch(() => []), getCategories().catch(() => [])]);
   const reviews = site.features.reviewsEnabled ? await getReviews(slug, { page: 1, limit: 5 }).catch(() => null) : null;
@@ -47,25 +51,28 @@ export default async function ProductPage({ params }: Props) {
           availability: inStock ? "https://schema.org/InStock" : "https://schema.org/OutOfStock", url: absolute(`/products/${product.slug}`) },
         aggregateRating: product.ratingCount > 0 ? { "@type": "AggregateRating", ratingValue: product.ratingAvg, reviewCount: product.ratingCount } : undefined,
       }} />
-      <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Products", href: "/products" },
+      <Breadcrumbs items={[{ label: nav("home"), href: "/" }, { label: common("products"), href: "/products" },
         ...(parent ? [{ label: parent.name, href: `/products?category=${parent.slug}` }] : []), ...(cat ? [{ label: cat.name, href: `/products?category=${cat.slug}` }] : []), { label: product.title }]} />
-      <div className="mt-6"><ProductView product={product} reviewCount={reviews?.summary.count ?? 0} /></div>
 
-      <section className="mt-16" aria-labelledby="desc"><h2 id="desc" className="text-xl font-semibold">Description</h2>
+
+      <div className="mt-6"><ProductView product={product} reviewCount={reviews?.summary.count ?? product.ratingCount} /></div>
+
+      <section className="mt-16" aria-labelledby="desc"><h2 id="desc" className="text-xl font-semibold">{t("description")}</h2>
         <div className="mt-4 space-y-4 text-muted-foreground">{product.description.split(/\n{2,}/).map((t, i) => <p key={i}>{t}</p>)}</div>
         {product.tags.length > 0 && <ul className="mt-5 flex flex-wrap gap-2">{product.tags.filter(Boolean).map((t) => <li key={t} className="rounded-full bg-tile px-3 py-1 text-xs">{t}</li>)}</ul>}
       </section>
 
       {site.features.reviewsEnabled && reviews && (
-        <section id="reviews" className="mt-16 scroll-mt-24" aria-labelledby="rv"><h2 id="rv" className="mb-6 text-xl font-semibold">Customer reviews</h2>
+        <section id="reviews" className="mt-16 scroll-mt-24" aria-labelledby="rv"><h2 id="rv" className="mb-6 text-xl font-semibold">{t("customerReviews")}</h2>
           <div className="grid gap-8 lg:grid-cols-[1fr_380px]"><div><Summary summary={reviews.summary} /><ReviewList slug={slug} initial={reviews.items} hasNext={Boolean(reviews.meta?.hasNext)} /></div>
             <ReviewForm slug={slug} autoApprove={site.features.reviewsAutoApprove} requirePurchase={site.features.reviewsRequirePurchase} /></div>
         </section>
       )}
 
+
       {related.length > 0 && (
-        <section className="mt-16" aria-labelledby="rel"><h2 id="rel" className="mb-6 text-xl font-semibold">You may also like</h2>
-          <ScrollRail label="Related products">{related.map((p) => <ProductCard key={p.id} product={p} />)}</ScrollRail></section>
+        <section className="mt-16" aria-labelledby="rel"><h2 id="rel" className="mb-6 text-xl font-semibold">{t("youMayAlsoLike")}</h2>
+          <ScrollRail label={t("youMayAlsoLike")}>{related.map((p) => <ProductCard key={p.id} product={p} />)}</ScrollRail></section>
       )}
       <TrustBadges settings={site} />
     </div>

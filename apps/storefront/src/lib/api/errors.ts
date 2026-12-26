@@ -14,19 +14,23 @@ export class ApiError extends Error {
   get isThrottle() { return this.code === "RATE_LIMITED" || this.code === "TIMED_OUT"; }
 }
 
-export const PROMO_REASONS: Record<string, string> = {
-  NOT_FOUND: "That code doesn't exist.",
-  EXPIRED: "That code has expired.",
-  NOT_STARTED: "That code isn't active yet.",
-  USAGE_LIMIT: "That code has reached its usage limit.",
-  USER_LIMIT: "You've already used that code the maximum number of times.",
-  MIN_ORDER: "Your order doesn't reach the minimum for this code.",
-  INACTIVE: "That code isn't active.",
-};
+const PROMO_REASON_KEYS = {
+  NOT_FOUND: "promoNotFound",
+  EXPIRED: "promoExpired",
+  NOT_STARTED: "promoNotStarted",
+  USAGE_LIMIT: "promoUsageLimit",
+  USER_LIMIT: "promoUserLimit",
+  MIN_ORDER: "promoMinOrder",
+  INACTIVE: "promoInactive",
+} as const;
 
-export function promoReasonText(details: unknown): string {
+export type PromoReasonKey = (typeof PROMO_REASON_KEYS)[keyof typeof PROMO_REASON_KEYS];
+
+export function promoReasonKey(details: unknown): PromoReasonKey | undefined {
   const reason = typeof details === "object" && details && "reason" in details ? String((details as { reason: unknown }).reason) : "";
-  return PROMO_REASONS[reason] ?? "That code can't be applied to this order.";
+  return Object.prototype.hasOwnProperty.call(PROMO_REASON_KEYS, reason)
+    ? PROMO_REASON_KEYS[reason as keyof typeof PROMO_REASON_KEYS]
+    : undefined;
 }
 
 export function friendlyMessage(err: unknown): string {

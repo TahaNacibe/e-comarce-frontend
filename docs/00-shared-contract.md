@@ -281,7 +281,7 @@ export interface Review {
 ```ts
 export interface SiteSettings {
   storeName: string; logoLight?: ImageAsset; logoDark?: ImageAsset; favicon?: ImageAsset;
-  tagline?: string; announcementBar?: { text: string; href?: string; isActive: boolean };
+  tagline?: string; brandColor?: string; announcementBar?: { text: string; href?: string; isActive: boolean };
   contact: { phone?: string; email?: string; address?: string };
   socials: { platform: "facebook"|"instagram"|"x"|"tiktok"|"youtube"|"linkedin"|"whatsapp"|"telegram"|"other"; url: string; label?: string }[];
   map?: { lat: number; lng: number; label?: string; zoom?: number; embedUrl?: string };

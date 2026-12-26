@@ -89,7 +89,7 @@ Server actions are acceptable for forms (profile, addresses, review submit) as l
 ## 6. Theming and design language
 
 - Tailwind with CSS variable tokens (shadcn convention) for both themes; `next-themes` with `system` default, no flash on load.
-- Visual direction (inspired by the two references, not copied): neutral background, generous radius (`rounded-2xl` cards), soft gray image tiles, black pill buttons, small pill chips for categories, bento grid hero, big confident headline type, minimal borders, subtle motion. Accent color comes from a single `--primary` token so the brand can be changed in one place; sale red for discounts.
+- Visual direction (inspired by the two references, not copied): neutral background, generous radius (`rounded-2xl` cards), soft gray image tiles, black pill buttons, small pill chips for categories, bento grid hero, big confident headline type, minimal borders, subtle motion. The controller's storefront main-color setting is applied to the `--primary` token; sale red remains separate for discounts.
 - Fonts via `next/font` (one sans family, optional display weight for hero headings).
 - Images: `next/image` with a Cloudinary loader (`f_auto,q_auto,w_<w>`), always with width/height or `fill` + sizes, blur placeholder color from the tile background.
 
@@ -133,7 +133,7 @@ For each page: route, rendering, data (API), content and behaviour.
   - Brand (multi checkbox with counts), property filters (Size chips, Color swatches, built from `facets.properties`), minimum rating (stars), "In stock only", "On sale".
 - **Quick sorts** (segmented control / select): `Newest`, `Best selling` (most sold), `Top rated`, `Price low to high`, `Price high to low`, `Biggest discount`.
 - **Search**: input in the page header and navbar share `q`; shows "Results for ..." and empty state with suggestions.
-- Grid: 2 columns mobile, 3 tablet, 3-4 desktop. Pagination: numbered pagination component driven by `meta` (links are real `<Link>` with params for SEO and no JS), optional "Load more" is not used.
+- Grid: 2 columns mobile, with a URL-persisted 3/4/5-column choice from tablet through wide screens. Pagination: numbered pagination component driven by `meta` (links are real `<Link>` with params for SEO and no JS), optional "Load more" is not used.
 - `ProductCard`: gray rounded image tile (hover swaps to second image if available), heart (wishlist) top-right, badges (`-20%`, `New`, `Sold out`), title, price (effective, with compare price crossed), rating stars with count, color swatches (max 4 + "+n"). Whole card is a link.
 - Metadata: dynamic title by category/search, canonical URL without non-essential params, `noindex` on search and deep filter combos.
 

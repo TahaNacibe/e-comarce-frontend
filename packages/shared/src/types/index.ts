@@ -9,7 +9,15 @@ export type LocalizedText = Record<Locale, string>;
 
 export interface ImageAsset { url: string; publicId: string; width: number; height: number; alt?: string }
 
-export interface PageMeta { page: number; limit: number; total: number; totalPages: number; hasNext: boolean; hasPrev: boolean }
+export interface PageMeta {
+  page: number;
+  limit: number;
+  total: number;
+  totalPages: number;
+  hasNext: boolean;
+  hasPrev: boolean;
+  extra?: Record<string, unknown>;
+}
 
 export type ErrorCode =
   | "VALIDATION_ERROR" | "BAD_REQUEST" | "UNAUTHENTICATED" | "TOKEN_EXPIRED" | "FORBIDDEN" | "API_KEY_INVALID"
@@ -58,9 +66,11 @@ export interface PromoCode {
   id: ID; code: string; type: PromoType; value: number; minOrderTotal?: Money; maxDiscount?: Money;
   maxUses?: number; usedCount: number; maxUsesPerUser?: number; startsAt?: ISODate; endsAt?: ISODate; isActive: boolean;
 }
+export type DeliveryServiceType = "HOME" | "MAIL_OFFICE" | "FAST_DELIVERY";
+export interface DeliveryDestination { countryCode?: string; country: string; city: string; district?: string }
 export interface DeliveryOption {
   id: ID; name: string; description?: string; price: Money; estimatedDaysMin?: number; estimatedDaysMax?: number;
-  freeAbove?: Money; isActive: boolean; order: number;
+  freeAbove?: Money; isActive: boolean; order: number; destination?: DeliveryDestination; serviceType?: DeliveryServiceType;
 }
 
 export interface CartLineInput { productId: ID; variantId: ID; quantity: number }
@@ -91,6 +101,7 @@ export interface Review {
 
 export interface SiteSettings {
   storeName: string; logoLight?: ImageAsset; logoDark?: ImageAsset; favicon?: ImageAsset; tagline?: string;
+  brandColor?: string;
   announcementBar?: { text: LocalizedText; href?: string; isActive: boolean };
   contact: { phone?: string; email?: string; address?: string };
   socials: { platform: "facebook" | "instagram" | "x" | "tiktok" | "youtube" | "linkedin" | "whatsapp" | "telegram" | "other"; url: string; label?: string }[];

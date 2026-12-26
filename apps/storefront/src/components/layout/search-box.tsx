@@ -8,8 +8,10 @@ import { Money } from "@/components/common/currency";
 import { Img } from "@/components/common/image";
 import type { Suggestion } from "@/types/api";
 import { cn } from "@/lib/utils";
+import { useTranslations } from "next-intl";
 
 export function SearchBox() {
+  const t = useTranslations("common");
   const [open, setOpen] = useState(false);
   const [q, setQ] = useState("");
   const [items, setItems] = useState<Suggestion[]>([]);
@@ -48,21 +50,21 @@ export function SearchBox() {
   return (
     <div ref={wrap} className="relative">
       {!open ? (
-        <Button variant="ghost" size="icon" aria-label="Search" onClick={() => setOpen(true)}><Search /></Button>
+        <Button variant="ghost" size="icon" aria-label={t("search")} onClick={() => setOpen(true)}><Search /></Button>
       ) : (
         <form onSubmit={submit} role="search" className="flex h-10 w-[min(72vw,320px)] items-center gap-2 rounded-full bg-tile pl-4 pr-1">
           <Search className="size-4 shrink-0 text-muted-foreground" aria-hidden />
           <input ref={inputRef} value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => e.key === "Escape" && setOpen(false)}
-            placeholder="Search products" aria-label="Search products" role="combobox" aria-expanded={items.length > 0} aria-controls={listId} autoComplete="off"
+            placeholder={t("searchProducts")} aria-label={t("searchProducts")} role="combobox" aria-expanded={items.length > 0} aria-controls={listId} autoComplete="off"
             className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground focus-visible:ring-0 focus-visible:ring-offset-0" />
-          {loading ? <Loader2 className="mr-2 size-4 animate-spin text-muted-foreground" aria-label="Searching" /> :
-            <Button type="button" variant="ghost" size="icon-sm" aria-label="Close search" onClick={() => setOpen(false)}><X /></Button>}
+          {loading ? <Loader2 className="mr-2 size-4 animate-spin text-muted-foreground" aria-label={t("searching")} /> :
+            <Button type="button" variant="ghost" size="icon-sm" aria-label={t("closeSearch")} onClick={() => setOpen(false)}><X /></Button>}
         </form>
       )}
       {open && q.trim().length >= 2 && (
         <div id={listId} className={cn("absolute right-0 top-full z-50 mt-2 w-[min(92vw,380px)] overflow-hidden rounded-2xl border bg-background shadow-2xl")}>
           {items.length === 0 && !loading ? (
-            <p className="p-4 text-sm text-muted-foreground">No matches for “{q.trim()}”. Press Enter to search the full catalog.</p>
+            <p className="p-4 text-sm text-muted-foreground">{t("noSearchMatches", { query: q.trim() })}</p>
           ) : (
             <ul>
               {items.map((s) => (
@@ -74,7 +76,7 @@ export function SearchBox() {
                   </Link>
                 </li>
               ))}
-              <li className="border-t"><button type="button" onClick={submit} className="w-full px-4 py-3 text-left text-sm font-medium hover:bg-tile">See all results for “{q.trim()}”</button></li>
+              <li className="border-t"><button type="button" onClick={submit} className="w-full px-4 py-3 text-left text-sm font-medium hover:bg-tile">{t("seeAllSearchResults", { query: q.trim() })}</button></li>
             </ul>
           )}
         </div>

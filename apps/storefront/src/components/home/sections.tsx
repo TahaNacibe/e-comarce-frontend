@@ -13,8 +13,11 @@ import { Img } from "@/components/common/image";
 import { NewsletterForm } from "@/components/layout/newsletter-form";
 import { relativeDate } from "@/lib/utils";
 import type { SiteSettings } from "@repo/shared";
+import { getLocale, getTranslations } from "next-intl/server";
 
-function Heading({ title, href, cta = "View all" }: { title?: string; href?: string; cta?: string }) {
+type Labels = { viewAll: string; shopAll: string; featured: string; limitedOffer: string; newsletter: string; joinNewsletter: string };
+
+function Heading({ title, href, cta }: { title?: string; href?: string; cta?: string }) {
   if (!title) return null;
   return (
     <div className="mb-6 flex items-end justify-between gap-4">
@@ -24,25 +27,25 @@ function Heading({ title, href, cta = "View all" }: { title?: string; href?: str
   );
 }
 
-function ProductRail({ s }: { s: HomeSectionData }) {
+function ProductRail({ s, labels }: { s: HomeSectionData; labels: Labels }) {
   const cfg = s.config as ProductRailConfig; const items = (s.products ?? []).slice(0, cfg.limit ?? 8);
   if (!items.length) return null;
   return (
-    <section className="container py-10" aria-label={s.title}>
-      <Heading title={s.title} href={cfg.viewAllHref} />
+    <section className="container py-10" aria-label={s.title ?? labels.featured}>
+      <Heading title={s.title} href={cfg.viewAllHref} cta={labels.viewAll} />
       {cfg.layout === "CAROUSEL"
-        ? <ScrollRail label={s.title ?? "Products"}>{items.map((p) => <ProductCard key={p.id} product={p} />)}</ScrollRail>
-        : <ProductGrid products={items} columns="four" />}
+        ? <ScrollRail label={s.title ?? labels.featured}>{items.map((p) => <ProductCard key={p.id} product={p} />)}</ScrollRail>
+        : <ProductGrid products={items} columns={4} />}
     </section>
   );
 }
 
-function CategoryTiles({ s }: { s: HomeSectionData }) {
+function CategoryTiles({ s, labels }: { s: HomeSectionData; labels: Labels }) {
   const cfg = s.config as CategoryTilesConfig; const cats = (s.categories ?? []).slice(0, cfg.limit ?? 6);
   if (!cats.length) return null;
   return (
-    <section className="container py-10" aria-label={s.title}>
-      <Heading title={s.title} href="/products" cta="Shop all" />
+    <section className="container py-10" aria-label={s.title ?? labels.featured}>
+      <Heading title={s.title} href="/products" cta={labels.shopAll} />
       <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
         {cats.map((c) => (
           <li key={c.id}>
@@ -57,19 +60,19 @@ function CategoryTiles({ s }: { s: HomeSectionData }) {
   );
 }
 
-function DealBanner({ s }: { s: HomeSectionData }) {
+function DealBanner({ s, labels }: { s: HomeSectionData; labels: Labels }) {
   const cfg = s.config as DealBannerConfig; if (!cfg.block) return null;
   return (
-    <section className="container py-10" aria-label="Limited offer">
+    <section className="container py-10" aria-label={labels.limitedOffer}>
       <div className="relative h-[360px] overflow-hidden rounded-3xl bg-neutral-900 md:h-[420px]">
-        <BlockContent block={{ ...cfg.block, overlay: Math.max(cfg.block.overlay, 20) }} label="Limited offer" />
+        <BlockContent block={{ ...cfg.block, overlay: Math.max(cfg.block.overlay, 20) }} label={labels.limitedOffer} />
         {cfg.showCountdown && s.offer?.endsAt && <div className="absolute bottom-5 right-5 z-20 md:bottom-8 md:right-8"><Countdown endsAt={s.offer.endsAt} /></div>}
       </div>
     </section>
   );
 }
 
-function ReviewsStrip({ s }: { s: HomeSectionData }) {
+function ReviewsStrip({ s, locale }: { s: HomeSectionData; locale: string }) {
   const items = s.reviews ?? []; if (!items.length) return null;
   return (
     <section className="container py-10" aria-label={s.title}>
@@ -79,7 +82,7 @@ function ReviewsStrip({ s }: { s: HomeSectionData }) {
           <li key={r.id} className="flex flex-col gap-3 rounded-2xl bg-tile p-5">
             <StarDisplay value={r.rating} />
             <p className="line-clamp-5 text-sm">{r.body}</p>
-            <p className="mt-auto text-xs text-muted-foreground">{r.authorName} · {relativeDate(r.createdAt)}</p>
+            <p className="mt-auto text-xs text-muted-foreground">{r.authorName} · {relativeDate(r.createdAt, Date.now(), locale)}</p>
           </li>
         ))}
       </ul>
@@ -87,11 +90,11 @@ function ReviewsStrip({ s }: { s: HomeSectionData }) {
   );
 }
 
-function Newsletter({ s }: { s: HomeSectionData }) {
+function Newsletter({ s, labels }: { s: HomeSectionData; labels: Labels }) {
   return (
-    <section className="container py-10" aria-label="Newsletter">
+    <section className="container py-10" aria-label={labels.newsletter}>
       <div className="flex flex-col items-start gap-6 rounded-3xl bg-primary p-8 text-primary-foreground md:flex-row md:items-center md:justify-between md:p-12">
-        <h2 className="max-w-md text-2xl font-semibold tracking-tight md:text-3xl">{s.title ?? "Join our newsletter"}</h2>
+        <h2 className="max-w-md text-2xl font-semibold tracking-tight md:text-3xl">{s.title ?? labels.joinNewsletter}</h2>
         <NewsletterForm dark />
       </div>
     </section>
@@ -111,18 +114,28 @@ function RichText({ s }: { s: HomeSectionData }) {
 }
 
 /** Maps HomeSection.type to a component, in the manager's order. Inactive sections are skipped. */
-export function SectionRenderer({ sections, site }: { sections: HomeSectionData[]; site: SiteSettings }) {
+export async function SectionRenderer({ sections, site }: { sections: HomeSectionData[]; site: SiteSettings }) {
+  const t = await getTranslations("home");
+  const locale = await getLocale();
+  const labels = {
+    viewAll: t("viewAll"),
+    shopAll: t("shopAll"),
+    featured: t("featured"),
+    limitedOffer: t("limitedOffer"),
+    newsletter: t("newsletter"),
+    joinNewsletter: t("joinNewsletter"),
+  };
   return (
     <>
       {[...sections].filter((s) => s.isActive).sort((a, b) => a.order - b.order).map((s) => {
         switch (s.type) {
           case "BLOCK_GRID": return <BlockGrid key={s.id} config={s.config as BlockGridConfig} />;
-          case "CATEGORY_TILES": return <CategoryTiles key={s.id} s={s} />;
-          case "PRODUCT_RAIL": return <ProductRail key={s.id} s={s} />;
-          case "DEAL_BANNER": return <DealBanner key={s.id} s={s} />;
+          case "CATEGORY_TILES": return <CategoryTiles key={s.id} s={s} labels={labels} />;
+          case "PRODUCT_RAIL": return <ProductRail key={s.id} s={s} labels={labels} />;
+          case "DEAL_BANNER": return <DealBanner key={s.id} s={s} labels={labels} />;
           case "TRUST_BADGES": return <TrustBadges key={s.id} settings={site} />;
-          case "REVIEWS_STRIP": return site.features.reviewsEnabled ? <ReviewsStrip key={s.id} s={s} /> : null;
-          case "NEWSLETTER": return <Newsletter key={s.id} s={s} />;
+          case "REVIEWS_STRIP": return site.features.reviewsEnabled ? <ReviewsStrip key={s.id} s={s} locale={locale} /> : null;
+          case "NEWSLETTER": return <Newsletter key={s.id} s={s} labels={labels} />;
           case "RICH_TEXT": return <RichText key={s.id} s={s} />;
           default: return null;
         }

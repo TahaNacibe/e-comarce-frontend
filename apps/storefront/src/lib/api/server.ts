@@ -39,6 +39,7 @@ export async function apiRequest<T>(path: string, opts: ApiOptions = {}): Promis
     "x-request-id": randomUUID(),
     accept: "application/json",
   };
+  console.log("TARGET BODY DATA IS OF SHAPE : " + JSON.stringify(opts.body))
   if (opts.body !== undefined) h["content-type"] = "application/json";
 
   const wantsIp = opts.forwardIp || opts.auth;
@@ -68,6 +69,7 @@ export async function apiRequest<T>(path: string, opts: ApiOptions = {}): Promis
   if (!json) throw new ApiError("INTERNAL_ERROR", "Unexpected response from the server.", res.status);
   if (!json.success) {
     const retry = Number(res.headers.get("retry-after")) || (json.error.details as { retryAfterSeconds?: number } | undefined)?.retryAfterSeconds;
+    console.log(json)
     throw new ApiError(json.error.code, json.error.message, res.status, json.error.details, json.error.requestId, retry || undefined);
   }
   return { data: json.data, meta: json.meta };

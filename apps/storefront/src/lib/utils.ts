@@ -1,5 +1,6 @@
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
+import { storefrontConfig } from "@/config/storefront";
 
 export function cn(...inputs: ClassValue[]) { return twMerge(clsx(inputs)); }
 
@@ -15,16 +16,16 @@ export function hashHue(input: string): number {
   return h % 360;
 }
 
-export function relativeDate(iso: string, now = Date.now()): string {
+export function relativeDate(iso: string, now = Date.now(), locale = "en"): string {
   const diff = Math.round((new Date(iso).getTime() - now) / 1000);
-  const rtf = new Intl.RelativeTimeFormat("en", { numeric: "auto" });
+  const rtf = new Intl.RelativeTimeFormat(locale, { numeric: "auto" });
   const units: [Intl.RelativeTimeFormatUnit, number][] = [["year", 31536000], ["month", 2592000], ["week", 604800], ["day", 86400], ["hour", 3600], ["minute", 60]];
   for (const [unit, secs] of units) if (Math.abs(diff) >= secs) return rtf.format(Math.round(diff / secs), unit);
-  return "just now";
+  return rtf.format(0, "second");
 }
 
-export function formatDate(iso: string): string {
-  return new Date(iso).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" });
+export function formatDate(iso: string, locale = "en"): string {
+  return new Date(iso).toLocaleDateString(locale, { year: "numeric", month: "short", day: "numeric" });
 }
 
 export type SearchParamsInput = Record<string, string | string[] | undefined>;
@@ -39,4 +40,4 @@ export function toQueryString(params: Record<string, string | number | boolean |
 
 export function first(v: string | string[] | undefined): string | undefined { return Array.isArray(v) ? v[0] : v; }
 
-export const siteUrl = () => process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+export const siteUrl = () => storefrontConfig.siteUrl;

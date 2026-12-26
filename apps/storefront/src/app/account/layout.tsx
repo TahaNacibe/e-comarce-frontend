@@ -2,8 +2,12 @@ import type { Metadata } from "next";
 import { AccountNav } from "@/components/account/nav";
 import { InitialsAvatar } from "@/components/common/avatar";
 import { requireUser } from "@/lib/auth/session";
+import { getTranslations } from "next-intl/server";
 
-export const metadata: Metadata = { title: { default: "My account", template: "%s | My account" }, robots: { index: false } };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("account");
+  return { title: { default: t("account"), template: `%s | ${t("account")}` }, robots: { index: false } };
+}
 
 export default async function AccountLayout({ children }: { children: React.ReactNode }) {
   const user = await requireUser("/account");

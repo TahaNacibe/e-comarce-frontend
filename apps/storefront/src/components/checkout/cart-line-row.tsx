@@ -6,20 +6,22 @@ import { Img } from "@/components/common/image";
 import { Money } from "@/components/common/currency";
 import { Badge } from "@/components/ui/badge";
 import { useCart, type CartLine } from "@/stores/cart";
+import { useTranslations } from "next-intl";
 
-const ISSUE: Record<NonNullable<QuoteLine["issue"]>, { text: (n: number) => string; tone: "danger" | "warning" }> = {
-  OUT_OF_STOCK: { text: (n) => (n > 0 ? `Only ${n} available` : "Out of stock"), tone: "danger" },
-  LOW_STOCK: { text: (n) => `Only ${n} left`, tone: "warning" },
-  INACTIVE: { text: () => "No longer available", tone: "danger" },
-  PRICE_CHANGED: { text: () => "Price changed", tone: "warning" },
+const ISSUE: Record<NonNullable<QuoteLine["issue"]>, "danger" | "warning"> = {
+  OUT_OF_STOCK: "danger",
+  LOW_STOCK: "warning",
+  INACTIVE: "danger",
+  PRICE_CHANGED: "warning",
 };
 
 export function CartLineRow({ line, quoteLine, compact }: { line: CartLine; quoteLine?: QuoteLine; compact?: boolean }) {
+  const t = useTranslations("cart");
   const setQty = useCart((s) => s.setQty);
   const remove = useCart((s) => s.remove);
   const { snapshot: s } = line;
   const options = Object.entries(s.options).map(([k, v]) => `${k}: ${v}`).join(" · ");
-  const issue = quoteLine?.issue ? ISSUE[quoteLine.issue] : undefined;
+  const issue = quoteLine?.issue;
   const label = `${s.title}${options ? `, ${options}` : ""}`;
   const size = compact ? "size-20" : "size-24 sm:size-28";
 
@@ -34,14 +36,18 @@ export function CartLineRow({ line, quoteLine, compact }: { line: CartLine; quot
           </div>
           <Money amount={s.unitPrice * line.quantity} className="text-sm font-semibold" />
         </div>
-        {issue && quoteLine && <Badge tone={issue.tone} className="mt-1.5 w-fit">{issue.text(quoteLine.available)}</Badge>}
+        {issue && quoteLine && <Badge tone={ISSUE[issue]} className="mt-1.5 w-fit">
+          {issue === "OUT_OF_STOCK" ? (quoteLine.available > 0 ? t("onlyAvailable", { count: quoteLine.available }) : t("outOfStock"))
+            : issue === "LOW_STOCK" ? t("onlyLeft", { count: quoteLine.available })
+              : issue === "INACTIVE" ? t("noLongerAvailable") : t("priceChanged")}
+        </Badge>}
         <div className="mt-auto flex items-center justify-between pt-2">
-          <div className="inline-flex items-center rounded-full border" role="group" aria-label={`Quantity for ${label}`}>
-            <button type="button" className="grid size-8 place-items-center rounded-full hover:bg-tile disabled:opacity-40" aria-label="Decrease quantity" disabled={line.quantity <= 1} onClick={() => setQty(line.variantId, line.quantity - 1)}><Minus className="size-3.5" /></button>
+          <div className="inline-flex items-center rounded-full border" role="group" aria-label={t("quantityFor", { product: label })}>
+            <button type="button" className="grid size-8 place-items-center rounded-full hover:bg-tile disabled:opacity-40" aria-label={t("decreaseQuantity")} disabled={line.quantity <= 1} onClick={() => setQty(line.variantId, line.quantity - 1)}><Minus className="size-3.5" /></button>
             <span className="w-8 text-center text-sm tabular-nums" aria-live="polite">{line.quantity}</span>
-            <button type="button" className="grid size-8 place-items-center rounded-full hover:bg-tile disabled:opacity-40" aria-label="Increase quantity" disabled={line.quantity >= s.maxQty} onClick={() => setQty(line.variantId, line.quantity + 1)}><Plus className="size-3.5" /></button>
+            <button type="button" className="grid size-8 place-items-center rounded-full hover:bg-tile disabled:opacity-40" aria-label={t("increaseQuantity")} disabled={line.quantity >= s.maxQty} onClick={() => setQty(line.variantId, line.quantity + 1)}><Plus className="size-3.5" /></button>
           </div>
-          <button type="button" onClick={() => remove(line.variantId)} aria-label={`Remove ${label}`} className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-sale"><Trash2 className="size-3.5" />Remove</button>
+          <button type="button" onClick={() => remove(line.variantId)} aria-label={`${t("removeItem")} ${label}`} className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-sale"><Trash2 className="size-3.5" />{t("removeItem")}</button>
         </div>
       </div>
     </li>

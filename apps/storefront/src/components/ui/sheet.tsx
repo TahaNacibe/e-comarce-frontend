@@ -3,6 +3,7 @@ import * as React from "react";
 import * as Dialog from "@radix-ui/react-dialog";
 import { X } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useTranslations } from "next-intl";
 
 export const Sheet = Dialog.Root;
 export const SheetTrigger = Dialog.Trigger;
@@ -16,6 +17,7 @@ const sides = {
 
 export function SheetContent({ side = "right", className, children, title, description, ...props }:
   React.ComponentPropsWithoutRef<typeof Dialog.Content> & { side?: keyof typeof sides; title: string; description?: string }) {
+  const t = useTranslations("common");
   return (
     <Dialog.Portal>
       <Dialog.Overlay className="sheet-overlay fixed inset-0 z-50 bg-black/40 backdrop-blur-[2px]" />
@@ -26,7 +28,7 @@ export function SheetContent({ side = "right", className, children, title, descr
       >
         <div className="flex items-center justify-between gap-4 border-b px-5 py-4">
           <Dialog.Title className="text-base font-semibold">{title}</Dialog.Title>
-          <Dialog.Close className="grid size-9 place-items-center rounded-full hover:bg-tile" aria-label="Close"><X className="size-4" /></Dialog.Close>
+          <Dialog.Close className="grid size-9 place-items-center rounded-full hover:bg-tile" aria-label={t("closeDialog")}><X className="size-4" /></Dialog.Close>
         </div>
         {description ? <Dialog.Description className="sr-only">{description}</Dialog.Description> : <Dialog.Description className="sr-only">{title}</Dialog.Description>}
         {children}

@@ -1,7 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
 import type { Category } from "@repo/shared";
-import { Star } from "lucide-react";
 import { Slider } from "@/components/ui/slider";
 import { Button } from "@/components/ui/button";
 import { useMoney } from "@/components/common/currency";
@@ -9,6 +8,7 @@ import { useUrlState } from "@/hooks/use-url-state";
 import { FILTER_KEYS, parseCsv, parseProps, serializeProps, toggleCsv, toggleProp } from "@/lib/filters";
 import type { Facets, PriceRange } from "@/types/api";
 import { cn } from "@/lib/utils";
+import { useTranslations } from "next-intl";
 
 function Group({ title, children }: { title: string; children: React.ReactNode }) {
   return <fieldset className="space-y-3 border-b py-5 first:pt-0 last:border-0"><legend className="mb-3 text-sm font-semibold">{title}</legend>{children}</fieldset>;
@@ -16,6 +16,7 @@ function Group({ title, children }: { title: string; children: React.ReactNode }
 
 /** Every control only writes to the URL. The server page re-renders with the new data. */
 export function FiltersForm({ facets, range, categories, onDone }: { facets: Facets; range: PriceRange; categories: Category[]; onDone?: () => void }) {
+  const t = useTranslations("catalog");
   const { params, update, pending } = useUrlState();
   const money = useMoney();
   const category = params.get("category") ?? "";
@@ -33,13 +34,13 @@ export function FiltersForm({ facets, range, categories, onDone }: { facets: Fac
   return (
     <div className={cn("transition-opacity", pending && "opacity-60")} aria-busy={pending}>
       <div className="mb-2 flex items-center justify-between lg:mb-4">
-        <h2 className="text-base font-semibold">Filters</h2>
-        {hasFilters && <Button variant="link" size="sm" className="h-auto p-0" onClick={() => { update(Object.fromEntries(FILTER_KEYS.map((k) => [k, undefined]))); onDone?.(); }}>Clear all</Button>}
+        <h2 className="text-base font-semibold">{t("filters")}</h2>
+        {hasFilters && <Button variant="link" size="sm" className="h-auto p-0" onClick={() => { update(Object.fromEntries(FILTER_KEYS.map((k) => [k, undefined]))); onDone?.(); }}>{t("clearAll")}</Button>}
       </div>
 
-      <Group title="Category">
+      <Group title={t("category")}>
         <ul className="space-y-1">
-          <li><button type="button" aria-pressed={!category} onClick={() => update({ category: undefined })} className={cn("w-full rounded-lg px-2.5 py-1.5 text-left text-sm hover:bg-tile", !category && "bg-tile font-medium")}>All</button></li>
+          <li><button type="button" aria-pressed={!category} onClick={() => update({ category: undefined })} className={cn("w-full rounded-lg px-2.5 py-1.5 text-left text-sm hover:bg-tile", !category && "bg-tile font-medium")}>{t("all")}</button></li>
           {categories.map((c) => (
             <li key={c.id}>
               <button type="button" aria-pressed={category === c.slug} onClick={() => update({ category: c.slug })} className={cn("flex w-full justify-between rounded-lg px-2.5 py-1.5 text-left text-sm hover:bg-tile", category === c.slug && "bg-tile font-medium")}>{c.name}<span className="text-muted-foreground">{c.productCount ?? 0}</span></button>
@@ -54,14 +55,14 @@ export function FiltersForm({ facets, range, categories, onDone }: { facets: Fac
       </Group>
 
       {range.max > range.min && (
-        <Group title="Price">
+        <Group title={t("price")}>
           <Slider min={range.min} max={range.max} step={step} value={price} minStepsBetweenThumbs={1} onValueChange={(v) => setPrice([v[0] ?? range.min, v[1] ?? range.max])} onValueCommit={commitPrice} />
           <div className="flex items-center justify-between text-sm tabular-nums"><span>{money(price[0])}</span><span>{money(price[1])}</span></div>
         </Group>
       )}
 
       {facets.brands.length > 0 && (
-        <Group title="Brand">
+        <Group title={t("brand")}>
           <ul className="space-y-1.5">
             {facets.brands.map((b) => {
               const v = b.value.toLowerCase(); const id = `brand-${v.replace(/\W/g, "")}`;
@@ -99,19 +100,19 @@ export function FiltersForm({ facets, range, categories, onDone }: { facets: Fac
         );
       })}
 
-      <Group title="Rating">
+      <Group title={t("rating")}>
         <div className="flex flex-wrap gap-2">
           {[4, 3, 2].map((n) => (
             <button key={n} type="button" aria-pressed={rating === String(n)} onClick={() => update({ minRating: rating === String(n) ? undefined : String(n) })}
               className={cn("inline-flex h-9 items-center gap-1 rounded-full border px-3 text-sm hover:border-foreground", rating === String(n) && "border-foreground bg-primary text-primary-foreground")}>
-              {n}<Star className="size-3.5 fill-current" /> & up
+              {t("ratingUp", { rating: n })}
             </button>
           ))}
         </div>
       </Group>
 
-      <Group title="Availability">
-        {([["inStock", "In stock only"], ["onSale", "On sale"]] as const).map(([key, label]) => (
+      <Group title={t("availability")}>
+        {([["inStock", t("inStockOnly")], ["onSale", t("onSale")]] as const).map(([key, label]) => (
           <div key={key} className="flex items-center gap-2.5">
             <input id={`f-${key}`} type="checkbox" checked={params.get(key) === "true"} onChange={(e) => update({ [key]: e.target.checked ? "true" : undefined })} className="size-4 accent-[hsl(var(--primary))]" />
             <label htmlFor={`f-${key}`} className="cursor-pointer text-sm">{label}</label>

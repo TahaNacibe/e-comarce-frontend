@@ -4,7 +4,7 @@ import { IBM_Plex_Sans_Arabic } from "next/font/google";
 import { GeistSans } from "geist/font/sans";
 import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
-import { getCategories, getDeliveryOptions, getSite } from "@/lib/api/endpoints";
+import { getCategories, getSite } from "@/lib/api/endpoints";
 import { Providers } from "@/components/common/providers";
 import { AnnouncementBar } from "@/components/layout/announcement-bar";
 import { Navbar } from "@/components/layout/navbar";
@@ -12,6 +12,7 @@ import { Footer } from "@/components/layout/footer";
 import { CartDrawer } from "@/components/layout/cart-drawer";
 import { SessionBootstrap } from "@/components/layout/session-bootstrap";
 import { BackToTop } from "@/components/layout/back-to-top";
+import { brandColorStyle } from "@/lib/brand-color";
 import { siteUrl } from "@/lib/utils";
 import "@/styles/globals.css";
 
@@ -34,13 +35,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const locale = localeCookie === "ar" || localeCookie === "fr" ? localeCookie : "en";
   const messages = (await import(`../../messages/${locale}.json`)).default;
   const t = await getTranslations("common");
-  const [site, categories, delivery] = await Promise.all([getSite(), getCategories(), getDeliveryOptions().catch(() => [])]);
-  const thresholds = delivery.filter((d) => d.isActive && d.freeAbove).map((d) => d.freeAbove as number);
-  const freeShippingFrom = thresholds.length ? Math.min(...thresholds) : undefined;
+  const [site, categories] = await Promise.all([getSite(), getCategories()]);
   const topLevel = categories.filter((c) => c.isActive);
 
   return (
-    <html lang={locale} dir={locale === "ar" ? "rtl" : "ltr"} suppressHydrationWarning className={`${GeistSans.variable} ${locale === "ar" ? arabicFont.variable : ""}`}>
+    <html lang={locale} dir={locale === "ar" ? "rtl" : "ltr"} suppressHydrationWarning style={brandColorStyle(site.brandColor)} className={`${GeistSans.variable} ${locale === "ar" ? arabicFont.variable : ""}`}>
       <body className={`min-h-dvh ${locale === "ar" ? "font-arabic" : "font-sans"}`}>
         <NextIntlClientProvider locale={locale} messages={messages}>
           <Providers currency={site.currency} features={site.features}>
@@ -49,7 +48,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             <Navbar site={site} categories={topLevel} locale={locale} />
             <main id="main">{children}</main>
             <Footer site={site} />
-            <CartDrawer freeShippingFrom={freeShippingFrom} />
+            <CartDrawer />
             <SessionBootstrap />
             <BackToTop />
           </Providers>

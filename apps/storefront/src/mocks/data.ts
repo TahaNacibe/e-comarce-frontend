@@ -2,6 +2,7 @@ import type {
   Address, Category, DeliveryOption, ImageAsset, LayoutBlock, Order, Product, ProductCard, ProductProperty, Review, SiteSettings, User, Variant,
 } from "@repo/shared";
 import type { HomeSectionData } from "@/types/api";
+import { storefrontConfig } from "@/config/storefront";
 
 /* ---------- image placeholders (SVG data URIs, no network) ---------- */
 export function svgImage(label: string, hue: number, w = 800, h = 1000): ImageAsset {
@@ -147,10 +148,15 @@ export const reviews: Review[] = products.flatMap((p, pi) =>
 
 /* ---------- site settings ---------- */
 export const site: SiteSettings = {
-  storeName: "Nordlane", tagline: "Everyday clothes, made to last.",
+  storeName: storefrontConfig.identity.storeName ?? "Nordlane",
+  tagline: storefrontConfig.identity.tagline,
+  brandColor: storefrontConfig.identity.brandColor,
+  logoLight: storefrontConfig.identity.logoLight,
+  logoDark: storefrontConfig.identity.logoDark,
+  favicon: storefrontConfig.identity.favicon,
   announcementBar: {
     text: { en: "Free delivery on orders over $150", ar: "توصيل مجاني للطلبات التي تزيد عن 150 دولارا", fr: "Livraison gratuite pour les commandes de plus de 150 $" },
-    href: "/products?sort=createdAt:desc",
+    href: "/products?sort=newest",
     isActive: true,
   },
   contact: { phone: "+1 555 010 2030", email: "hello@nordlane.example", address: "12 Harbour Street, Portland, OR" },
@@ -164,7 +170,7 @@ export const site: SiteSettings = {
       fr: "Nordlane crée des vêtements de tous les jours bien coupés, réparables et proposés à un prix juste.",
     },
     columns: [
-      { title: { en: "Shop", ar: "التسوق", fr: "Boutique" }, links: [{ label: { en: "New arrivals", ar: "وصل حديثا", fr: "Nouveautés" }, href: "/products?sort=createdAt:desc" }, { label: { en: "Best sellers", ar: "الأكثر مبيعا", fr: "Meilleures ventes" }, href: "/products?sort=soldCount:desc" }, { label: { en: "Sale", ar: "تخفيضات", fr: "Soldes" }, href: "/products?onSale=true" }] },
+      { title: { en: "Shop", ar: "التسوق", fr: "Boutique" }, links: [{ label: { en: "New arrivals", ar: "وصل حديثا", fr: "Nouveautés" }, href: "/products?sort=newest" }, { label: { en: "Best sellers", ar: "الأكثر مبيعا", fr: "Meilleures ventes" }, href: "/products?sort=best_selling" }, { label: { en: "Sale", ar: "تخفيضات", fr: "Soldes" }, href: "/products?onSale=true" }] },
       { title: { en: "Company", ar: "الشركة", fr: "Entreprise" }, links: [{ label: { en: "About", ar: "من نحن", fr: "À propos" }, href: "/about" }, { label: { en: "Contact", ar: "اتصل بنا", fr: "Contact" }, href: "/contact" }] },
       { title: { en: "Account", ar: "الحساب", fr: "Compte" }, links: [{ label: { en: "My orders", ar: "طلباتي", fr: "Mes commandes" }, href: "/account/orders" }, { label: { en: "Wishlist", ar: "قائمة الرغبات", fr: "Liste de souhaits" }, href: "/account/wishlist" }] },
     ],
@@ -176,14 +182,15 @@ export const site: SiteSettings = {
     { id: "support", icon: "headphones", title: { en: "24/7 support", ar: "دعم على مدار الساعة", fr: "Support 24h/24" }, text: { en: "We reply within a day", ar: "نرد خلال يوم واحد", fr: "Nous répondons sous un jour" }, isActive: true },
     { id: "easy-returns", icon: "rotate-ccw", title: { en: "Easy returns", ar: "إرجاع سهل", fr: "Retours faciles" }, text: { en: "30 days, no questions", ar: "30 يوما دون أسئلة", fr: "30 jours, sans questions" }, isActive: true },
   ],
-  seo: { title: "Nordlane | Everyday clothes, made to last", description: "Well cut basics, outerwear and accessories." },
+  seo: { ...storefrontConfig.identity.seo, description: "Well cut basics, outerwear and accessories." },
   features: { reviewsEnabled: true, reviewsRequirePurchase: false, reviewsAutoApprove: false, wishlistEnabled: true, guestCheckout: false },
   orderNumberPrefix: "ORD-",
 };
 
 export const deliveryOptions: DeliveryOption[] = [
-  { id: "d-std", name: "Standard", description: "Tracked courier delivery", price: 499, estimatedDaysMin: 3, estimatedDaysMax: 5, freeAbove: 15000, isActive: true, order: 1 },
-  { id: "d-exp", name: "Express", description: "Next working day in most areas", price: 1299, estimatedDaysMin: 1, estimatedDaysMax: 2, isActive: true, order: 2 },
+  { id: "d-std", name: "Home delivery", description: "Tracked courier delivery", price: 499, estimatedDaysMin: 3, estimatedDaysMax: 5, freeAbove: 15000, isActive: true, order: 1, serviceType: "HOME", destination: { countryCode: "DZ", country: "Algeria", city: "Constantine" } },
+  { id: "d-office", name: "Mail office", description: "Collect from the local mail office", price: 399, estimatedDaysMin: 2, estimatedDaysMax: 4, isActive: true, order: 2, serviceType: "MAIL_OFFICE", destination: { countryCode: "DZ", country: "Algeria", city: "Constantine" } },
+  { id: "d-exp", name: "Fast delivery", description: "Next working day in Constantine", price: 1299, estimatedDaysMin: 1, estimatedDaysMax: 2, isActive: true, order: 3, serviceType: "FAST_DELIVERY", destination: { countryCode: "DZ", country: "Algeria", city: "Constantine" } },
 ];
 
 /* ---------- home ---------- */
@@ -216,13 +223,13 @@ export function homeSections(): HomeSectionData[] {
       },
     },
     { id: "s-cats", type: "CATEGORY_TILES", title: "Browse categories", order: 2, isActive: true, config: { categoryIds: [] }, categories: categoryTree().flatMap((c) => c.children ?? []).slice(0, 6) },
-    { id: "s-new", type: "PRODUCT_RAIL", title: "New arrivals", order: 3, isActive: true, config: { source: "NEW_ARRIVALS", limit: 8, layout: "CAROUSEL", viewAllHref: "/products?sort=createdAt:desc" }, products: cards(() => true, (a, b) => +new Date(b.createdAt) - +new Date(a.createdAt)) },
+    { id: "s-new", type: "PRODUCT_RAIL", title: "New arrivals", order: 3, isActive: true, config: { source: "NEW_ARRIVALS", limit: 8, layout: "CAROUSEL", viewAllHref: "/products?sort=newest" }, products: cards(() => true, (a, b) => +new Date(b.createdAt) - +new Date(a.createdAt)) },
     {
       id: "s-deal", type: "DEAL_BANNER", order: 4, isActive: true,
       config: { showCountdown: true, block: hero("b-deal", "Last chance", 20, 1600, 700, { text: { title: "Last chance: up to 40% off", subtitle: "Selected styles while stock lasts", ctaLabel: "Shop the sale", ctaHref: "/products?onSale=true", position: "ML", color: "LIGHT", size: "LG" } }) },
       offer: { id: "o-1", name: "Winter sale", endsAt: new Date(Date.now() + 3 * 86_400_000).toISOString() },
     },
-    { id: "s-best", type: "PRODUCT_RAIL", title: "Best sellers", order: 5, isActive: true, config: { source: "BEST_SELLERS", limit: 4, layout: "GRID", viewAllHref: "/products?sort=soldCount:desc" }, products: cards(() => true, (a, b) => b.soldCount - a.soldCount, 4) },
+    { id: "s-best", type: "PRODUCT_RAIL", title: "Best sellers", order: 5, isActive: true, config: { source: "BEST_SELLERS", limit: 4, layout: "GRID", viewAllHref: "/products?sort=best_selling" }, products: cards(() => true, (a, b) => b.soldCount - a.soldCount, 4) },
     { id: "s-trust", type: "TRUST_BADGES", order: 6, isActive: true, config: {} },
     { id: "s-rev", type: "REVIEWS_STRIP", title: "What customers say", order: 7, isActive: true, config: {}, reviews: reviews.filter((r) => r.rating === 5).slice(0, 5) },
     { id: "s-news", type: "NEWSLETTER", title: "Get early access to new drops", order: 8, isActive: true, config: {} },

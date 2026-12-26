@@ -2,15 +2,19 @@ import type { SearchParamsInput } from "./utils";
 import { first } from "./utils";
 
 export const SORT_OPTIONS = [
-  { value: "createdAt:desc", label: "Newest" },
-  { value: "soldCount:desc", label: "Best selling" },
-  { value: "ratingAvg:desc", label: "Top rated" },
-  { value: "price:asc", label: "Price: low to high" },
-  { value: "price:desc", label: "Price: high to low" },
-  { value: "discountPercent:desc", label: "Biggest discount" },
+  { value: "newest", label: "newest" },
+  { value: "price_asc", label: "priceLowToHigh" },
+  { value: "price_desc", label: "priceHighToLow" },
+  { value: "best_selling", label: "bestSelling" },
+  { value: "top_rated", label: "topRated" },
+  { value: "discount", label: "biggestDiscount" },
+  { value: "title_asc", label: "titleAToZ" },
 ] as const;
-export const DEFAULT_SORT = "createdAt:desc";
+export const DEFAULT_SORT = "newest";
 export const PAGE_SIZE = 12;
+export const PAGE_SIZE_OPTIONS = [12, 24, 36, 48] as const;
+export const DEFAULT_GRID_COLUMNS = 4;
+export const GRID_COLUMN_OPTIONS = [3, 4, 5] as const;
 
 /** props=color:red|blue,size:l  <->  { color: ["red","blue"], size: ["l"] } (values lowercase per 00 §5) */
 export function parseProps(raw: string | undefined | null): Record<string, string[]> {
@@ -37,7 +41,7 @@ export const toggleCsv = (list: string[], v: string) => (list.includes(v) ? list
 export const FILTER_KEYS = ["category", "brand", "minPrice", "maxPrice", "minRating", "inStock", "onSale", "props"] as const;
 
 export interface ListingQuery {
-  page: number; limit: number; q?: string; sort: string;
+  page: number; limit: number; columns: number; q?: string; sort: string;
   category?: string; brand?: string; minPrice?: string; maxPrice?: string; minRating?: string; inStock?: string; onSale?: string; props?: string;
 }
 
@@ -47,9 +51,13 @@ export function normalizeListing(sp: SearchParamsInput): ListingQuery {
   const posInt = (v: string | undefined) => (v && /^\d+$/.test(v) ? v : undefined);
   const sort = SORT_OPTIONS.some((o) => o.value === g("sort")) ? (g("sort") as string) : DEFAULT_SORT;
   const page = Math.max(1, Number(posInt(g("page")) ?? 1));
+  const requestedLimit = Number(posInt(g("limit")) ?? PAGE_SIZE);
+  const limit = PAGE_SIZE_OPTIONS.includes(requestedLimit as (typeof PAGE_SIZE_OPTIONS)[number]) ? requestedLimit : PAGE_SIZE;
+  const requestedColumns = Number(posInt(g("columns")) ?? DEFAULT_GRID_COLUMNS);
+  const columns = GRID_COLUMN_OPTIONS.includes(requestedColumns as (typeof GRID_COLUMN_OPTIONS)[number]) ? requestedColumns : DEFAULT_GRID_COLUMNS;
   const rating = g("minRating");
   return {
-    page, limit: PAGE_SIZE, sort, q: g("q")?.slice(0, 100),
+    page, limit, columns, sort, q: g("q")?.slice(0, 100),
     category: g("category")?.toLowerCase().replace(/[^a-z0-9,-]/g, ""), brand: g("brand")?.slice(0, 200),
     minPrice: posInt(g("minPrice")), maxPrice: posInt(g("maxPrice")),
     minRating: rating && ["1", "2", "3", "4", "5"].includes(rating) ? rating : undefined,

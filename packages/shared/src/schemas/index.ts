@@ -31,10 +31,17 @@ export type AddressInput = z.infer<typeof addressSchema>;
 
 export const cartLineSchema = z.object({ productId: z.string().min(1), variantId: z.string().min(1), quantity: z.number().int().min(1).max(99) });
 export const cartValidateSchema = z.object({ lines: z.array(cartLineSchema).max(50) });
+export const deliveryDestinationSchema = z.object({
+  countryCode: z.string().trim().regex(/^[A-Za-z]{2}$/).transform((value) => value.toUpperCase()).optional(),
+  country: z.string().trim().min(2).max(100),
+  city: z.string().trim().min(1).max(100),
+  district: z.string().trim().max(100).optional(),
+});
 export const quoteSchema = z.object({
   lines: z.array(cartLineSchema).min(1).max(50),
   promoCode: z.string().trim().max(40).optional(),
   deliveryOptionId: z.string().optional(),
+  destination: deliveryDestinationSchema.optional(),
 });
 export const promoValidateSchema = z.object({ code: z.string().trim().min(1).max(40), lines: z.array(cartLineSchema).max(50) });
 
@@ -42,6 +49,7 @@ export const createOrderSchema = z.object({
   lines: z.array(cartLineSchema).min(1).max(50),
   promoCode: z.string().trim().max(40).optional(),
   deliveryOptionId: z.string().optional(),
+  destination: deliveryDestinationSchema.optional(),
   paymentMethod: z.enum(["COD"]),
   shippingAddress: addressSchema.omit({ isDefault: true }),
   saveAddress: z.boolean().optional(),

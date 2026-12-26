@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 
 const languages = [
   { value: "en", label: "English" },
@@ -9,6 +10,7 @@ const languages = [
 ] as const;
 
 export function LanguageSwitcher({ locale }: { locale: "en" | "ar" | "fr" }) {
+  const t = useTranslations("nav");
   const router = useRouter();
   const changeLocale = (value: "en" | "ar" | "fr") => {
     document.cookie = `locale=${value}; path=/; max-age=31536000; samesite=lax`;
@@ -16,7 +18,7 @@ export function LanguageSwitcher({ locale }: { locale: "en" | "ar" | "fr" }) {
   };
   return (
     <select
-      aria-label="Language"
+      aria-label={t("language")}
       value={locale}
       onChange={(event) => changeLocale(event.target.value as "en" | "ar" | "fr")}
       className="h-9 rounded-lg border bg-background px-2 text-sm"
